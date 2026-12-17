@@ -30,6 +30,12 @@ def inspect(recs, c, l, i):
     )
     check([recs[k] for k in ("case", "level", "repeat")] == [c, l, i], "case mismatch")
     pilot, rows = audit(recs, c)
+    return flight_metrics(recs, c, l, i, msg, pilot, rows)
+
+
+def flight_metrics(recs, c, l, i, msg, pilot, rows):
+    """Summarize an independently reconstructed, terminal flight."""
+    check(pilot.result is not None, "missing terminal result")
     s = pilot.curr
     a = pilot.td if pilot.land else pilot.off
     x = pilot.trace

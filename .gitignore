@@ -9,3 +9,8 @@ __pycache__/
 /results/viewer-data.json
 *.log
 .DS_Store
+/reasoning/replay.json
+/rebuilt/
+/new-trials/
+/new-archive/
+/new-results/

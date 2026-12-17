@@ -1,6 +1,35 @@
 # Astra Flight Control Bench
 
-[한국어](README.ko.md) · [38-second film](media/Astra-Flight-Control.mp4) · [Results PDF](media/Astra-Flight-Control.pdf) · [Offline replay](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/index.html) · [Data](results) · [Protocol](PROTOCOL.md)
+[한국어](README.ko.md) · [35-second comparison](reasoning/Astra-Reasoning.mp4) · [Results PDF](reasoning/Astra-Reasoning.pdf) · [Interactive replay](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/reasoning/index.html) · [Results by wind and prompt](reasoning) · [Flight records](reasoning/flights.csv)
+
+**Does asking for more reasoning change how precisely a model flies?** In JSBSim, GPT-6.3 Astra flew a Cessna 172P using only numerical observations. It chose pitch, bank, throttle and ground heading targets every two simulated seconds. A fixed servo followed those commands at 120 Hz. The landing task started downwind and required a banked left turn of about 180°.
+
+[![Comparison replay with core and wind test results](reasoning/Astra-Reasoning-Cover.png)](reasoning/Astra-Reasoning.mp4)
+
+## Reasoning comparison
+
+The six settings listed in the [CLI catalog](reasoning/catalog.json) passed **144/144** core flights. Each setting flew 12 takeoffs and 12 landings. Each of the four starting conditions was tested with three prompts and two separate sessions per prompt. Among the six listed settings, **XHigh** had the smallest mean takeoff offset (**2.11 m**) and the smallest mean landing error (**8.54 m**). With only two repeats per condition, these estimates cannot establish a ranking.
+
+| Effort | Takeoff pass | Offset (m) | Landing pass | Aim error (m) | Wall time (s)¹ |
+|---|---:|---:|---:|---:|---:|
+| Low | 12/12 | 2.89 | 12/12 | 14.98 | 92.2 |
+| Medium | 12/12 | 2.87 | 12/12 | 9.34 | 78.4 |
+| High | 12/12 | 2.36 | 12/12 | 10.36 | 82.0 |
+| XHigh | 12/12 | 2.11 | 12/12 | 8.54 | 95.5 |
+| Max | 12/12 | 2.65 | 12/12 | 9.83 | 114.6 |
+| Ultra | 12/12 | 2.81 | 12/12 | 9.46 | 105.4 |
+| Persistent* | 12/12 | 2.75 | 12/12 | 7.90 | 72.8 |
+
+¹ Median elapsed wall time per flight, including service and client delays. JSBSim paused during each decision. Offset is mean absolute lateral error at 50 ft AGL. Landing error is mean absolute distance along the runway from the target at first contact. \* Persistent was a separate CLI request outside the six listed settings. The effective backend setting is unverified.
+
+- Across the six listed settings, mean landing error by prompt was **16.40 / 7.62 / 7.24 m** for mission, added scoring rules and added piloting guidance. Takeoff offset averaged **0.91 / 4.32 m** in calm air and a 3 m/s eastward wind, respectively.
+- The [extra trials](reasoning#extra-wind-trials) reversed the wind or doubled its speed, using the scoring prompt. **28/28** passed across all seven requests. Each of these cells was flown once.
+- The comparison includes the first 24 Low flights below and 172 new flights. It has **196 scored flights**. We counted 53 interrupted attempts and one timeout separately. One scored flight ended before the final CLI acknowledgement. Its simulator result was verified and retained. [Replay and audit](reasoning#offline-verification) · [Original protocol](PROTOCOL.md)
+
+## Original 120-flight study · Low only
+
+[Original video](media/Astra-Flight-Control.mp4) · [Original PDF](media/Astra-Flight-Control.pdf) · [Low replay](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/index.html) · [Original data](results)
+
 
 **Can a language model fly a 180° approach and land in a crosswind using only instrument readings?** GPT-6.3 Astra on Low passed **30/30 crosswind landings** in this JSBSim setup. Across all 120 flights, **0/540** matched pairs used exactly the same sequence of commands.
 
@@ -8,7 +37,7 @@
 
 *An accelerated replay of D3_1, the first P3 crosswind landing. The film also shows takeoff B3_1 and the full result distribution. The pilot saw only numbers. All graphics were rendered afterwards.*
 
-## What changed with the prompt?
+### What changed with the prompt?
 
 Each error value summarizes 10 flights with one starting state and one prompt. **P1** describes the mission, runway, instruments and controls. **P2** adds the scoring rules. **P3** also supplies trim and piloting guidance. The wind cases use a steady 3 m/s flow toward the east. Bold marks the lowest observed mean in each row.
 
@@ -47,7 +76,7 @@ A, B, C and D follow the row order above. The number denotes the prompt. Error s
 
 </details>
 
-## How repeatable was it?
+### How repeatable was it?
 
 | Check | Observed |
 |---|---:|
@@ -59,7 +88,7 @@ A, B, C and D follow the row order above. The number denotes the prompt. Error s
 
 There are 45 pairs per condition. Pairs reuse flights. The first command matched in **169/270 takeoff pairs** and only **1/270 landing pairs**. The first command already differed in 370 pairs before the controls could change any next observation. Across cells, the estimated fractions of 2, 4 and 10 trials all passing were 100.0%, 100.0% and 100.0%. Even a 10/10 cell has a 95% Wilson lower bound of about 72% under the binomial model.
 
-## How did the loop work?
+### How did the loop work?
 
 Each flight started in a fresh ephemeral CLI session with one user prompt and the first 14 numeric readings. Every two simulated seconds, Astra chose pitch and bank targets, throttle and ground heading. Fixed servos followed those commands at 120 Hz. JSBSim paused during inference. The landing task required a banked left turn, main-gear contact within the scoring envelope and at least five seconds on the runway.
 
@@ -67,7 +96,7 @@ A separate replay checked **2,247 commands** over **524,353 simulation ticks**. 
 
 **Limits.** Four starting conditions, one aircraft, steady wind, idealized sensor values and one reasoning setting. The prompt variants change both length and content. Default CLI instructions and the tool schema remain. We recorded 4 interrupted processes separately and restarted their unscored slots from fresh sessions. No scored flight was replaced. The findings concern this simulated task only.
 
-## Replay locally
+### Replay locally
 
 Save [index.html](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/index.html) to disk and open it in a recent browser. Choose a condition and two repeats, then jump to the first divergent decision or touchdown. The English / Korean viewer works offline. [Download the full project](https://github.com/SungJaeYu/astra-flight-control-bench/archive/refs/heads/main.zip) for the logs and code.
 

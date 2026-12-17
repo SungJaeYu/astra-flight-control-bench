@@ -42,6 +42,13 @@ def replay(record, case, level, repeat):
         record["status"] == "turn.completed" and record["exit"] == 0,
         "incomplete CLI process",
     )
+    events = record["items"]
+    require(events and events[-1] == ["msg", "DONE"], "missing closing message")
+    return replay_controls(record, case, level, repeat, events[:-1])
+
+
+def replay_controls(record, case, level, repeat, events):
+    """Check the entire simulator exchange independently of CLI acknowledgement."""
     require(record["rollouts"] == 0, "unexpected session files")
     thread = record["thread"]
     require(
@@ -63,9 +70,7 @@ def replay(record, case, level, repeat):
     )
 
     commands, observations = [], []
-    events = record["items"]
-    require(events and events[-1] == ["msg", "DONE"], "missing closing message")
-    for step, event in enumerate(events[:-1]):
+    for step, event in enumerate(events):
         t = 2 * step
         require(
             aircraft.result is None and aircraft.tick == t * RATE,

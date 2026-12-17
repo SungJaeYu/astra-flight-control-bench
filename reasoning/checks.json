@@ -1,0 +1,23 @@
+{
+  "flights": 196,
+  "cli_completed": 195,
+  "flights_with_cli_markers": 1,
+  "flights_with_extra_messages": 4,
+  "distinct_threads": 196,
+  "distinct_prompts": 16,
+  "passed": 196,
+  "commands": 3664,
+  "ticks": 855871,
+  "interrupted": {
+    "high": 5,
+    "max": 6,
+    "medium": 8,
+    "persistent": 9,
+    "ultra": 9,
+    "xhigh": 16
+  },
+  "first_command_equal": 30,
+  "identical_sequences": 0,
+  "identical_positions": 0,
+  "pairs": 84
+}
