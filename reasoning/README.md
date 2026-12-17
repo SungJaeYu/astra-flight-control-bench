@@ -6,6 +6,10 @@ Astra chose pitch, bank, throttle and ground heading targets from a panel of 14 
 
 The **six catalog settings** passed **144/144** core trials. **Persistent** was a supplementary CLI request and passed **24/24**. There were 28 further flights with different winds. In total, **196/196** flights passed. These ratios use recorded flights with a terminal score.
 
+## PID comparison
+
+The [matched baseline](../baseline/README.md) resets a PID autopilot for each of these 196 records. The table below reports Astra only. The [live viewer](https://sungjaeyu.github.io/astra-flight-control-bench/) overlays the corresponding PID trace and shows it once per physical start in the error distributions. [PID at first contact](https://sungjaeyu.github.io/astra-flight-control-bench/?run=D3_1&effort=pid&at=event)
+
 ## Design
 
 - **Six listed settings.** The [local model catalog extract](catalog.json) for GPT-6.3 Astra lists Low, Medium, High, XHigh, Max and Ultra. Each received the exact same initial prompts and observation interface. The reported variable is the requested `model_reasoning_effort`. The experiment cannot inspect server-side routing, any mapping between modes, or the model's internal reasoning.
@@ -145,7 +149,7 @@ python reasoning/replay.py --output rebuilt
 - [Archived new flights](data/events.jsonl.gz) contain one JSON object per new flight with the requested effort, ID, original structured CLI events, per-flight checksum and client timing. [The original Low archive](../data/events.jsonl.gz) supplies the remaining 24. [Interrupted processes](data/interrupted.jsonl.gz) have no score. The archives exclude personal context, credentials, full thread IDs and hidden reasoning.
 - `flights.csv` contains one row per scored flight. Use the pair of `effort` and `id` as its key. `info` is the prompt number. `wind_e` is in m/s. `t_event` is liftoff or first contact. Takeoff error is measured at the climb gate, not liftoff. [Additional fields](../results/README.md).
 - `groups.csv` gives summaries at multiple aggregation levels. Select one combination of block, task, wind and prompt before comparing rows. `all` is a subtotal. Do not sum subtotals with their components. `pairs.csv` compares the original two attempts in each matched core condition.
-- `replay.json` is a generated intermediate file. The self-contained [index.html](index.html) embeds this data. Download the HTML and open it locally to compare the seven trajectories on one clock. The display uses 4 Hz samples plus event and final ticks. The film illustrates the first P3 crosswind takeoff and landing for every request. The plane and scenery are illustrations drawn from recorded poses.
+- `replay.json` is a generated intermediate file. The self-contained [index.html](index.html) embeds this data. Download the HTML and open it locally to compare the seven Astra trajectories and PID on one clock. The display uses 4 Hz samples plus event and final ticks. The film illustrates the first P3 crosswind takeoff and landing for six listed settings and the corresponding PID reference. The plane and scenery are illustrations drawn from recorded poses.
 - To regenerate media, install [the optional dependencies](../tools/requirements.txt), FFmpeg with libx264 and [the fonts](../tools/README.md). The renderer uses one video stream without audio.
 
 ~~~sh

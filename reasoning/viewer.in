@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Reasoning and flight control · Astra Flight Control Bench</title>
-<meta name="description" content="Replay 196 recorded JSBSim flights. Compare takeoff and 180° landing tracks, instruments and decisions across Astra reasoning settings.">
-<meta property="og:title" content="Astra Flight Control Bench · Interactive replay">
-<meta property="og:description" content="Fly the same 180° approach on one timeline. Compare wind, pilot instructions and reasoning settings.">
+<title>Astra vs PID · Flight Control Bench</title>
+<meta name="description" content="Replay 196 matched Astra and PID flights in JSBSim. Compare takeoff and 180° landing tracks, instruments and decisions across Astra reasoning settings.">
+<meta property="og:title" content="Astra vs PID · Interactive replay">
+<meta property="og:description" content="Compare a PID autopilot and Astra over a 180° approach. Explore wind, prompts and flight precision.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://sungjaeyu.github.io/astra-flight-control-bench/cover.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -216,6 +216,8 @@ footer{margin-top:16px;padding-top:12px;border-top:1px solid #c5d7d4}
   #endTime{display:none}
   .switch button{font-size:12px;padding-inline:6px}
 }
+#row0:not(.selected),.summaries tbody tr:first-child{background:#fff3ed}
+#row0 .level,.summaries tbody tr:first-child .level{font-weight:750}
 </style>
 </head>
 <body>
@@ -321,15 +323,15 @@ const passed = a => a.filter(pass).length;
 const landing = c => 'CDFH'.includes(c);
 const extra = c => 'EFGH'.includes(c);
 const err = f => landing(f.case) ? f.abs_aim_error : f.takeoff_error;
-const levels = ['low','medium','high','xhigh','max','ultra','persistent'];
-const dark = ['#0b7467','#ac5100','#2855ab','#ae2c59','#7350aa','#676914','#24697e'];
-const light = ['#53f6cd','#ffb342','#79afff','#ff809e','#c59aff','#dbef75','#86e1ff'];
+const levels = ['pid','low','medium','high','xhigh','max','ultra','persistent'];
+const dark = ['#993822','#0b7467','#ac5100','#2855ab','#ae2c59','#7350aa','#676914','#24697e'];
+const light = ['#ff8055','#53f6cd','#ffb342','#79afff','#ff809e','#c59aff','#dbef75','#86e1ff'];
 const hue = (f,palette=light) => palette[levels.indexOf(f.effort)];
-const name = e => e==='xhigh'?'XHigh':e[0].toUpperCase()+e.slice(1)+(e==='persistent'?'*':'');
+const name = e => e==='pid'?'PID':e==='xhigh'?'XHigh':e[0].toUpperCase()+e.slice(1)+(e==='persistent'?'*':'');
 const levelsIn = a => levels.filter(e=>a.some(f=>f.effort===e));
 const order = (a,b) => levels.indexOf(a.effort)-levels.indexOf(b.effort);
 const params = new URLSearchParams(location.search);
-let ko = (params.get('lang') || navigator.language).toLowerCase().startsWith('ko');
+let ko = params.get('lang') === 'ko';
 const tr = (en,kr) => ko?kr:en;
 const mission = c => landing(c)?tr('Landing','착륙'):tr('Takeoff','이륙');
 const wind = n => n===0?tr('Calm','무풍'):Math.abs(n)+' m/s '+(n>0?tr('eastward','동쪽으로'):tr('westward','서쪽으로'));
@@ -338,6 +340,9 @@ const infoLabel = n => 'P'+n+' · '+['',tr('Mission','임무'),tr('+ scoring','+
 const markerTitle = c => landing(c)?tr('Touchdown','접지'):tr('50 ft gate','50 ft 도달');
 const suiteName = x => x?tr('Wind challenge','추가 횡풍 시험'):tr('Core trials','기본 시험');
 const flights = data.flights;
+const baseline = data.pid;
+const matchedPID = rows => uniq(rows.map(f=>f.case)).sort().map(k=>baseline[k]);
+
 const cases = uniq(flights.map(f=>f.case)).sort();
 const suites = uniq(cases.map(extra));
 const suite = () => flights.filter(f=>extra(f.case)===extra(c));
@@ -367,9 +372,9 @@ function language(){
   put('film',tr('35 s film','35초 영상'));
   put('report',tr('Results PDF','결과 PDF'));
   put('skip',tr('Error distributions ↓','오차 분포 ↓'));
-  put('title',tr('How does reasoning affect flight control?','추론 수준에 따라 비행은 어떻게 달라질까?'));
-  put('intro',tr('Compare the six listed settings and one extra request (*) using the same 14 instruments. Select a flight to highlight its track.',
-    '같은 계기 14개를 사용한 추론 설정 6종과 추가 요청 1종(*)을 비교합니다. 표에서 비행을 선택하면 해당 궤적이 강조됩니다.'));
+  put('title',tr('Astra vs PID','Astra와 PID 비교'));
+  put('intro',tr('One aircraft, 14 readings and a decision every 2 simulated seconds. Select PID or an Astra setting to highlight its flight.',
+    '같은 기종과 계기값 14개, 모의 시간 2초마다 한 번의 조종 명령. PID 또는 Astra 설정을 선택해 궤적을 비교하세요.'));
   put('caseTitle',tr('Scenario','시나리오'));
   put('infoTitle',tr('Prompt','프롬프트'));
   put('repeatTitle',tr('Repeat','회차'));
@@ -387,6 +392,8 @@ function language(){
   })[i]);
   put('notesTitle',tr('How to read this experiment','실험과 그래프 해설'));
   const paragraphs=[
+    tr('The PID autopilot combines fixed route and speed references with feedback. It was tuned on calm takeoff and landing. Each run starts from zero controller state. Its 196 matched runs produced eight distinct paths. Prompts and reasoning levels apply only to Astra.',
+       'PID 자동조종기는 미리 설계한 경로와 속도에 따라 피드백 제어를 수행합니다. 무풍 이륙과 착륙으로 조정하고 매번 초기화했습니다. 196회 중 서로 다른 궤적은 8개입니다. 프롬프트와 추론 수준은 Astra에만 적용됩니다.'),
     tr('Astra issued pitch and bank targets, throttle and a ground heading every two simulated seconds. The simulator paused during inference. Fixed servos acted at 120 Hz. These graphics were made after the flights.',
        'Astra는 모의 시간 2초마다 목표 피치, 목표 뱅크, 스로틀, 지상 목표 기수각을 정했습니다. 추론 중에는 시뮬레이터가 멈췄고, 서보는 120 Hz로 작동했습니다. 그래픽은 비행 후 만들었습니다.'),
     tr('P1 describes the mission, controls and instruments. P2 also gives the scoring rules. P3 adds trim values and flying guidance. Repeat numbers are run labels. Equal numbers do not imply matched random draws.',
@@ -421,7 +428,7 @@ function configure(reset=true,resetSummary=false){
   info=choices('info',uniq(subset.map(f=>f.info)).sort(),info,infoLabel);
   const cell=subset.filter(f=>f.info===info);
   repeat=choices('repeat',uniq(cell.map(f=>f.repeat)).sort((a,b)=>a-b),repeat,n=>'#'+n);
-  group=cell.filter(f=>f.repeat===repeat).sort(order);
+  group=[baseline[c],...cell.filter(f=>f.repeat===repeat).sort(order)];
   if(!selected()) focus='';
   duration=Math.max(...group.map(f=>f.t_end));
   firstDiff=divergence();
@@ -430,12 +437,12 @@ function configure(reset=true,resetSummary=false){
   if(reset){t=0;detail=false;}
   $('scrub').max=duration;
   const counts=[
-    [levelsIn(all).length,tr('Requested settings','요청한 추론 설정')],
-    [all.length,tr('Flights','비행 수')],
-    [passed(all)+' / '+all.length,tr('Passed · all settings','통과 · 전체 설정')]
+    [all.length,tr('Matched pairs','비교 쌍')],
+    [passed(all)+' / '+all.length,tr('Astra passed','Astra 통과')],
+    [all.filter(f=>pass(baseline[f.case])).length+' / '+all.length,tr('PID passed','PID 통과')]
   ];
   html('counts',counts.map(([x,s])=>'<div><b>'+x+'</b><span>'+s+'</span></div>').join(''));
-  put('selectedTitle',tr('Compare settings','추론 수준 비교'));
+  put('selectedTitle',tr('Flight comparison','비행 비교'));
   put('runID',replayKey()+' · '+passed(group)+'/'+group.length+tr(' passed',' 통과'));
   put('plan',landing(c)?tr('180° left turn','180° 좌선회'):tr('Takeoff','이륙'));
   put('wind',wind(data.winds[c]));
@@ -465,7 +472,7 @@ function makeTable(){
     state:[tr('AGL m','고도 m'),tr('CAS kt','속도 kt'),tr('Bank °','뱅크 °'),tr('Pitch °','피치 °')],
     commands:[tr('Pitch °','피치 °'),tr('Bank °','뱅크 °'),tr('Throttle','스로틀'),tr('Gnd °','기수각 °')]
   };
-  const head=[tr('Setting','설정'),...headers[tab]];
+  const head=[tr('Pilot','조종기'),...headers[tab]];
   const rows=group.map((f,i)=>{
     const id=f.effort, isSel=id===focus;
     let body='<td><button class="level" data-level="'+id+'" style="--c:'+hue(f,dark)+'" aria-pressed="'+isSel+'">'+name(id)+'</button></td>';
@@ -482,8 +489,8 @@ function makeTable(){
   $('flights').className='mode-'+tab;
   html('flights','<thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody>');
   const note={
-    results:tr('Select a setting to highlight its path. Select a time in the last column to jump to that flight’s '+(isLand?'first contact.':'50 ft gate.'),
-               '설정을 누르면 경로가 강조됩니다. 마지막 열의 시간을 누르면 '+(isLand?'첫 접지':'50 ft 도달')+' 시점으로 이동합니다.'),
+    results:tr('Select a pilot to highlight its path. Select a time in the last column to jump to that flight’s '+(isLand?'first contact.':'50 ft gate.'),
+               '조종기를 누르면 경로가 강조됩니다. 마지막 열의 시간을 누르면 '+(isLand?'첫 접지':'50 ft 도달')+' 시점으로 이동합니다.'),
     state:tr('Interpolated instruments at the playback time. A finished flight holds its final values.','재생 시점의 계기값을 보간해 보여 줍니다. 종료된 비행은 마지막 값을 유지합니다.'),
     commands:tr('Requested targets at the playback time. Ground heading is ignored in the air. Finished flights show the final command.',
                 '재생 시점의 조종 명령입니다. 공중에서는 지상 기수각을 무시하며, 종료된 비행은 마지막 명령을 표시합니다.')
@@ -516,11 +523,10 @@ function summaryChoices(clear){
 }
 function summaries(){
   const w=$('sample').value, p=$('groupInfo').value;
-  const a=suite().filter(f=>(w==='all'||data.winds[f.case]===+w)&&(p==='all'||f.info===+p));
-  const s=extra(c)?
-    tr('Wind challenge flights only. These runs are kept separate from the core results.','추가 횡풍 시험만 집계하며 기본 시험과 합산하지 않습니다.'):
-    tr('Core flights only. The filters here apply to both charts, across repeats.','기본 시험만 집계합니다. 아래 두 그래프에 같은 필터를 적용하며 모든 회차를 포함합니다.');
-  put('compareIntro',s+' '+tr(a.length+' flights shown.','현재 '+a.length+'편을 표시합니다.'));
+  const models=suite().filter(f=>(w==='all'||data.winds[f.case]===+w)&&(p==='all'||f.info===+p));
+  const a=[...matchedPID(models),...models];
+  put('compareIntro',tr(models.length+' Astra flights. PID is shown once per distinct starting condition. Changing the prompt does not change PID.',
+    'Astra '+models.length+'편과 서로 다른 초기 조건별 PID 한 편씩을 표시합니다. PID는 프롬프트와 무관합니다.'));
   html('plots',[false,true].map(isLand=>{
     const b=a.filter(f=>landing(f.case)===isLand);
     const title=isLand?tr('Landing','착륙'):tr('Takeoff','이륙');
@@ -528,7 +534,7 @@ function summaries(){
       tr('Distance from the centerline at the 50 ft gate.','50 ft 도달 시점의 활주로 중심선 이격 거리.');
     const errors=b.map(err).filter(Number.isFinite);
     const limit=Math.max(1,Math.ceil(Math.max(...errors)));
-    const labels=[tr('Setting','설정'),tr('Pass','통과'),'<span class="plotTitle"><span>0</span><span>'+limit+' m</span></span>',tr('Mean','평균'),tr('Median','중앙값'),tr('Max','최댓값')];
+    const labels=[tr('Pilot','조종기'),tr('Pass','통과'),'<span class="plotTitle"><span>0</span><span>'+limit+' m</span></span>',tr('Mean','평균'),tr('Median','중앙값'),tr('Max','최댓값')];
     const rows=levelsIn(b).map(e=>{
       const items=b.filter(f=>f.effort===e);
       const valid=items.filter(f=>Number.isFinite(err(f))).sort((u,v)=>err(u)-err(v));
@@ -537,7 +543,7 @@ function summaries(){
       const x=v=>(3+94*v/limit)+'%';
       let strip='<svg role="img" aria-label="'+tr(n+' measured',n+'개 측정')+'"><line x1="3%" y1="13" x2="97%" y2="13" stroke="#b9cfce"/>';
       strip+=valid.map((f,i)=>{
-        const tooltip=f.case+f.info+'_'+f.repeat+' · '+num(err(f))+' m · '+esc(f.result);
+        const tooltip=(f.effort==='pid'?'PID '+f.case:f.case+f.info+'_'+f.repeat)+' · '+num(err(f))+' m · '+esc(f.result);
         return '<circle cx="'+x(err(f))+'" cy="'+(n===1?13:[13,6.5,19.5][i%3])+'" r="3.3" fill="'+color+'" fill-opacity=".68" stroke="'+(pass(f)?'none':'#bf3025')+'" stroke-width="2"><title>'+tooltip+'</title></circle>';
       }).join('');
       if(n) strip+='<line x1="'+x(mean)+'" x2="'+x(mean)+'" y1="1" y2="25" stroke="'+color+'" stroke-width="2"/>';
@@ -820,19 +826,20 @@ if(!cases.length){
 }else{
   $('message').hidden=true;$('app').hidden=false;
   // Resolve links against actual records before changing the default selection.
+  const pidLink=params.get('effort')==='pid';
   const linked = flights.find(f => f.case + f.info + '_' + f.repeat === params.get('run')
-    && (!params.has('effort') || f.effort === params.get('effort')));
+    && (pidLink || !params.has('effort') || f.effort === params.get('effort')));
   if(linked){
     c=linked.case; info=linked.info; repeat=linked.repeat;
     focus=params.get('effort') || '';
   }
   language();
   configure(true,true);
-  if(linked && params.get('at')==='event' && Number.isFinite(mark(linked))){
+  if(linked && params.get('at')==='event' && Number.isFinite(mark(selected() || linked))){
     detail=true;
     bounds=mapBounds();
     updateZoom();
-    seek(mark(linked));
+    seek(mark(selected() || linked));
   }
   const resize=new ResizeObserver(()=>{if(group.length)repaint();});
   resize.observe($('map'));resize.observe($('profile'));

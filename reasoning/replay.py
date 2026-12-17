@@ -295,8 +295,19 @@ def export(records, out, stops, viewer=True):
     )
     (out / "checks.json").write_text(json.dumps(totals, indent=2) + "\n")
     print(totals, flush=True)
+    # Store only the eight distinct PID paths. Each is independent of the
+    # language prompt. Display them by physical case, never by model setting.
+    pid = json.loads((HERE.parent / "baseline/pid.json").read_text())
+    require(set(pid) == set(sim.CASES), "incomplete PID reference")
+    for case, item in pid.items():
+        require(
+            item["case"] == case
+            and item["effort"] == "pid"
+            and item["observations"][0] == sim.Plane(case).panel(),
+            "PID reference mismatch",
+        )
     data = json.dumps(
-        dict(flights=flights, winds={k: w for k, (_, w) in sim.CASES.items()}),
+        dict(flights=flights, pid=pid, winds={k: w for k, (_, w) in sim.CASES.items()}),
         separators=(",", ":"),
         allow_nan=False,
     )

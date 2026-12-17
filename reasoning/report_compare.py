@@ -13,7 +13,7 @@ from report import M, W, MINT, AMBER, WHITE, NAVY, LINE, SUB, DUST, GRID
 
 LEVELS = ["low", "medium", "high", "xhigh", "max", "ultra", "persistent"]
 NAMES = ["Low", "Medium", "High", "XHigh", "Max", "Ultra", "Persistent*"]
-art.PAGES = ("Flight test", "Reasoning", "Briefing", "Wind")
+art.PAGES = ("Flight test", "Astra vs PID", "Reasoning", "Briefing", "Wind")
 BLUE = "#85C7FF"
 
 
@@ -53,9 +53,9 @@ def foot(d):
     )
 
 
-def first(d, rows):
+def first(d, rows, pid):
     d.page(1)
-    d.title("Same instruments.", "Seven CLI settings.")
+    d.title("Astra vs PID", "Who lands closer?")
     d.text(M, 277, "GPT-6.3 Astra   /   JSBSim Cessna 172P", 28, SUB)
     # The reusable plan view expects the original array indices for E, N and heading.
     flights = [
@@ -66,37 +66,69 @@ def first(d, rows):
                 for p in f["track"]
             ],
         )
-        for f in group(rows, "CD")
+        for f in group(rows, "CD") + group(pid, "CD")
     ]
     art.approach(d, SimpleNamespace(flights=flights))
-    for i, (cases, name, color) in enumerate(
-        [
-            ("AB", "Takeoffs", MINT),
-            ("CD", "Landings", AMBER),
-            ("EFGH", "Wind tests", BLUE),
-        ]
+    for i, (label, subset, color) in enumerate(
+        [("Astra", rows, MINT), ("PID", pid, AMBER)]
     ):
-        x = 162 + i * 270
+        x = 239 + 382 * i
+        d.text(x, 772, passes(subset), 52, color, True, "center")
+        d.text(x, 820, label, 29, WHITE, True, "center")
         d.text(
             x,
-            785,
-            passes(group(rows, cases)),
-            50,
-            color,
-            True,
+            855,
+            "scored runs passed" if i == 0 else "unique starts passed",
+            23,
+            SUB,
+            False,
             "center",
-            232,
-            track=-1.6,
         )
-        d.text(x, 831, name, 27, WHITE, True, "center")
-        d.text(x, 864, "passed", 23, SUB, False, "center")
-    clause(d, 929, "All 7 settings* · 24 core flights and four extra wind tests each.")
-    foot(d)
+    clause(d, 918, "196 matched runs per pilot. PID repeated the same eight paths.")
+    clause(d, 965, "14 readings, 2 s per decision and identical 120 Hz servos.")
+    d.c.showPage()
+
+
+def head_to_head(d, rows, pid):
+    d.page(2)
+    d.title("Same conditions.", "Different strengths.")
+    clause(d, 279, "Mean absolute error in meters. Lower is better.")
+    for x, label, color in [
+        (M, "Core test", SUB),
+        (550, "Astra", MINT),
+        (798, "PID", AMBER),
+    ]:
+        d.label(x, 353, label, color, align="left" if x == M else "right")
+    for i, (cases, label) in enumerate(
+        [("AB", "Takeoff at 50 ft"), ("CD", "First touchdown")]
+    ):
+        y = 424 + i * 113
+        d.line(M, y - 44, W - M, y - 44, LINE, 1.5)
+        d.text(M, y, label, 31, WHITE, True)
+        for x, flights, color in [
+            (550, [r for r in rows if r["effort"] != "persistent"], MINT),
+            (798, pid, AMBER),
+        ]:
+            values = [error(r) for r in group(flights, cases)]
+            v = mean(values)
+            d.text(x, y, f"{v:.2f}", 37, color, True, "right")
+            d.rect(x - 185, y + 15, 185, 8, LINE)
+            d.rect(x - 185, y + 15, 185 * v / (3.5 if i == 0 else 12), 8, color)
+    clause(d, 637, "Astra flew 72 trials per task across six listed settings.")
+    clause(d, 682, "PID flew every match. Two unique starts per task set its mean.")
+    clause(d, 727, "Both pilots faced calm air and a 3 m/s eastward crosswind.")
+    d.line(M, 776, W - M, 776, LINE, 1.5)
+    clause(d, 835, "PID used a fixed route, trim schedule and feedback.", AMBER)
+    clause(d, 878, "It was tuned on the calm scenarios before wind testing.")
+    clause(d, 921, "Astra received three pilot briefs and two runs per condition.")
+    clause(
+        d, 964, "Simulation paused during inference. These are scored flights.", DUST
+    )
     d.c.showPage()
 
 
 def second(d, rows):
-    d.page(2)
+    d.page(3)
     d.title("How close did each", "flight get?")
     clause(d, 275, "Each dot represents one flight. The number is the mean error in m.")
     labels = ["Takeoff", "Landing"]
@@ -137,7 +169,7 @@ def second(d, rows):
 
 
 def third(d, rows):
-    d.page(3)
+    d.page(4)
     d.title("What did the pilot", "know at the start?")
     clause(d, 277, "Mean absolute touchdown error in m, across both core winds.")
     for i, (a, b) in enumerate(
@@ -189,10 +221,10 @@ def matrix(d, rows, headers, xs, line, y, colors):
             )
 
 
-def fourth(d, rows):
-    d.page(4)
+def fourth(d, rows, pid):
+    d.page(5)
     d.title("What changed in", "a crosswind?")
-    clause(d, 280, "P2 only. E3 averages two flights. W3 and E6 each show one flight.")
+    clause(d, 280, "Astra P2. E3 averages two flights. W3 and E6 show one flight each.")
     clause(d, 324, "E and W show where the wind blows. The number is speed in m/s.")
     d.text(352, 405, "Takeoff", 27, MINT, True, "center")
     d.text(670, 405, "Landing", 27, AMBER, True, "center")
@@ -213,20 +245,25 @@ def fourth(d, rows):
         455,
         [MINT] * 3 + [AMBER] * 3,
     )
+    d.text(M, 855, "PID", 25, AMBER, True)
+    for x, c in zip([298, 390, 480, 606, 706, 805], "BEGDFH"):
+        d.text(
+            x, 855, val([error(r) for r in group(pid, c)]), 25, AMBER, True, "right", 85
+        )
     clause(
         d,
-        865,
+        898,
         "Absolute errors in m. Compare E3 with W3 for direction or E6 for speed.",
     )
-    clause(
-        d, 914, "Fixed servos tracked the commands. Simulation paused for inference."
-    )
+    clause(d, 936, "PID has one unique flight per wind and ignores the prompt.")
     foot(d)
     d.c.showPage()
 
 
 def make(src, out):
-    rows = json.loads(src.read_text())["flights"]
+    data = json.loads(src.read_text())
+    rows = data["flights"]
+    pid = list(data["pid"].values())
     if len(rows) != 196 or any(
         len(group(rows, "ABCD", e)) != 24 or len(group(rows, "EFGH", e)) != 4
         for e in LEVELS
@@ -235,13 +272,16 @@ def make(src, out):
     out.mkdir(exist_ok=True, parents=True)
     path = out / "Astra-Reasoning.pdf"
     d = art.Draw(path)
-    d.c.setTitle("Astra Flight Control | Reasoning and wind")
+    d.c.setTitle("Astra vs PID | Reasoning and wind")
     d.c.setSubject(
         "Instrument-only simulation benchmark across six listed settings and one supplemental request"
     )
     d.c.setCreator("Astra Flight Control | report_compare.py")
-    for page in [first, second, third, fourth]:
-        page(d, rows)
+    first(d, rows, pid)
+    head_to_head(d, rows, pid)
+    second(d, rows)
+    third(d, rows)
+    fourth(d, rows, pid)
     d.c.save()
     with fitz.open(path) as doc:
         for i, name in [(0, "Cover"), (1, "Results")]:

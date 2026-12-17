@@ -35,7 +35,7 @@ const $=id=>document.getElementById(id);
 const put=(id,s)=>$(id).textContent=s;
 const html=(id,s)=>$(id).innerHTML=s;
 const fmt=(n,d=2)=>n==null?'—':Number(n).toFixed(d);
-let K=navigator.language.startsWith('ko'), D, S, A, B, G, c='D',l=3,a=1,b=2,t=0,T=0,playing=false,last=0,first=0,frameId=0;
+let K=new URLSearchParams(location.search).get('lang')==='ko', D, S, A, B, G, c='D',l=3,a=1,b=2,t=0,T=0,playing=false,last=0,first=0,frameId=0;
 const tr=(en,ko)=>K?ko:en, land=()=>'CD'.includes(c), nm=x=>({A:tr('Takeoff · calm','이륙 · 무풍'),B:tr('Takeoff · wind','이륙 · 횡풍'),C:tr('Landing · calm','착륙 · 무풍'),D:tr('Landing · wind','착륙 · 횡풍')})[x];
 const promptName=i=>[null,tr('Mission','임무'),tr('Add scoring criteria','통과 기준 추가'),tr('Add flying guidance','조종 요령 추가')][i];
 const cell=()=>D.flights.filter(q=>q.rec.case===c&&q.rec.info===l);

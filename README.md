@@ -2,11 +2,18 @@
 
 [**Open the interactive replay**](https://sungjaeyu.github.io/astra-flight-control-bench/) · [35-second film](https://sungjaeyu.github.io/astra-flight-control-bench/demo.mp4) · [Results PDF](https://sungjaeyu.github.io/astra-flight-control-bench/results.pdf) · [한국어](README.ko.md)
 
-**All 72 scored landings passed. One touched down 34.58 m short of the target.** In this JSBSim experiment, GPT-6.3 Astra flew a simulated Cessna 172P from 14 numerical readings. We measured takeoff precision and how closely the aircraft hit a touchdown target after a banked 180° left turn.
+**Astra held the centerline more closely on takeoff. The PID autopilot landed closer to the target.** In the primary comparison, both passed all 144 scored trials. Each flew a JSBSim Cessna 172P from the same initial states, using 14 numerical readings and identical controls.
+
+| Mean absolute error · core trials | Astra, six settings | PID | Closer in more pairs |
+|---|---:|---:|---|
+| Takeoff at 50 ft | **2.61 m** | 2.98 m | Astra · 52/72 |
+| Landing after a 180° left turn | 10.42 m | **2.14 m** | PID · 61/72 |
+
+The [PID autopilot](baseline/README.md) uses fixed guidance and feedback tuned on the two calm scenarios. Its 196 fresh runs reproduced eight distinct paths. Prompt variations apply only to Astra. In the [additional wind tests](baseline/README.md#errors-by-wind), PID had lower mean errors on both tasks.
 
 [![Open the synchronized flight replay for a crosswind takeoff and landing](reasoning/Astra-Reasoning-Cover.png)](https://sungjaeyu.github.io/astra-flight-control-bench/)
 
-[Inspect that touchdown](https://sungjaeyu.github.io/astra-flight-control-bench/?run=D1_2&effort=low&at=event) · [Replay a crosswind takeoff](https://sungjaeyu.github.io/astra-flight-control-bench/?run=B3_1) · [Download the offline viewer](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/reasoning/index.html)
+[Inspect PID touchdown](https://sungjaeyu.github.io/astra-flight-control-bench/?run=D3_1&effort=pid&at=event) · [See Astra land 34.58 m short](https://sungjaeyu.github.io/astra-flight-control-bench/?run=D1_2&effort=low&at=event) · [Replay a crosswind takeoff](https://sungjaeyu.github.io/astra-flight-control-bench/?run=B3_1) · [Download the offline viewer](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/reasoning/index.html)
 
 ## What changed with reasoning effort?
 
@@ -21,29 +28,37 @@ The [six listed settings](reasoning/catalog.json) each flew 12 takeoffs and 12 l
 | Max | 2.65 m | 9.83 m |
 | Ultra | 2.81 m | 9.46 m |
 
-Both columns show mean absolute distances. Takeoff measures lateral distance from the centerline. Landing measures distance along the runway from the 150 m aim point at first contact. The [pass criteria](PROTOCOL.md#scoring) allow touchdown within the first 350 m. XHigh had the smallest means here. Two repeats per condition give limited evidence for ranking settings.
+Both columns show mean absolute distances. Takeoff measures lateral distance from the centerline. Landing measures distance along the runway from the 150 m aim point at first contact. The [pass criteria](PROTOCOL.md#scoring) allow touchdown within the first 350 m. XHigh had the smallest means among Astra settings. Two repeats per condition give limited evidence for ranking settings.
 
 - **Prompt.** Mean landing error was 16.40 m with the mission and interface, 7.62 m with scoring criteria added, and 7.24 m with additional trim and flying guidance. Each mean covers 24 landings.
 - **Wind.** Mean takeoff offset rose from 0.91 m in calm air to 4.32 m with the crosswind. [Compare individual settings, winds and prompts](reasoning/README.md#by-wind-and-prompt).
 
 ## Who controlled the aircraft?
 
-![Astra chooses targets every two simulated seconds. A fixed controller and JSBSim advance at 120 Hz and return 14 readings.](docs/loop.svg)
+![Astra or PID chooses targets every two simulated seconds. A fixed controller and JSBSim advance at 120 Hz and return 14 readings.](docs/loop.svg)
 
-Each flight began in a fresh CLI session with one [pilot brief](protocol.py). CLI defaults and the instrument schema remained. No images or prior flight records were supplied. Astra chose the maneuver and flare timing. The [controller](engine.py) tracked attitude targets and steered on the ground. Simulation paused during inference. This experiment measures simulated control accuracy under idealized sensing and steady winds. Real-time operation remains untested.
+Each Astra flight began in a fresh CLI session with one [pilot brief](protocol.py). CLI defaults and the instrument schema remained. No images or prior flight records were supplied. Astra chose the maneuver and flare timing. The [shared inner controller](engine.py) tracked attitude targets and steered on the ground. Simulation paused during inference. This experiment measures simulated control accuracy under idealized sensing and steady winds. Real-time operation remains untested.
 
 ## Reproduce the results
 
 [Flight records](reasoning/flights.csv) · [Grouped results](reasoning/groups.csv) · [Methods and exclusions](reasoning/README.md#audit-and-exclusions) · [Original 120-flight Low study](docs/low.md)
 
-The replay contains **196 scored flights**. The default view combines the 144 above with 24 supplementary `persistent` requests whose backend setting is unverified. The wind challenge adds 28 single trials with reversed or stronger wind. The comparison reuses 24 original Low flights. We report 53 interrupted attempts and one timeout separately. One flight completed scoring before the CLI exited early. Its replay confirmed the score.
+The replay contains **196 matched pairs**, using the existing Astra records. [PID results](baseline/summary.csv) · [Matched flights](baseline/pairs.csv)
+
+The default view combines the 144 above with 24 supplementary `persistent` requests whose backend setting is unverified. The wind challenge adds 28 single trials with reversed or stronger wind. The comparison reuses 24 original Low flights. We report 53 interrupted attempts and one timeout separately. One flight completed scoring before the CLI exited early. Its replay confirmed the score.
 
 Run from the repository root with Python 3.12. This checks the recorded actions offline without model access.
 
 ~~~sh
 python -m pip install jsbsim==1.3.3
 python -m unittest discover -s reasoning -p 'test_matrix.py'
+python -m unittest baseline.test_pid
 python reasoning/replay.py --output rebuilt
+python baseline/bench.py --output rebuilt/baseline
 ~~~
 
 [Full verification guide](reasoning/README.md#offline-verification) · [Run new flights](reasoning/README.md#run-a-new-campaign) · [Project layout](docs/guide.md)
+
+## License
+
+[MIT](LICENSE) covers the original project software and accompanying documentation. Third-party dependencies, fonts, model outputs and raw flight archives are outside this grant. No endorsement by any model or simulator provider is implied.

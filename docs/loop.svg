@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 328" width="900" height="328" role="img" aria-labelledby="title desc">
-<title id="title">Astra and JSBSim control loop</title>
-<desc id="desc">Astra selects targets every two simulation seconds. A fixed controller and JSBSim advance at 120 Hz and return 14 observations.</desc>
+<title id="title">Astra, PID and JSBSim control loop</title>
+<desc id="desc">Astra or PID selects targets every two simulation seconds. A fixed controller and JSBSim advance at 120 Hz and return 14 observations.</desc>
 <rect width="900" height="328" fill="#0b222e" rx="16"/>
 <g font-family="Arial, Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#f6fbfb">
 <rect x="27" y="25" width="248" height="162" rx="11" fill="#123543" stroke="#74f5cd" stroke-width="1.6"/>
 <text x="151" y="58" font-size="16" fill="#74f5cd" font-weight="700">EVERY 2 SIM SECONDS</text>
-<text x="151" y="99" font-size="25" fill="#f6fbfb" font-weight="700">GPT-6.3 Astra</text>
+<text x="151" y="99" font-size="25" fill="#f6fbfb" font-weight="700">Astra or PID</text>
 <text x="151" y="136" font-size="19" fill="#d5e5ea" font-weight="400">Pitch, bank, throttle</text>
 <text x="151" y="161" font-size="19" fill="#d5e5ea" font-weight="400">Ground heading</text>
 <rect x="326" y="25" width="248" height="162" rx="11" fill="#123543" stroke="#ffd188" stroke-width="1.6"/>

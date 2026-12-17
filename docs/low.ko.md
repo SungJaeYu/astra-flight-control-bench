@@ -1,6 +1,6 @@
 # Low 단독 실험 120편
 
-[추론 설정 비교로 돌아가기](../README.ko.md) · [English](low.md) · [두 비행을 나란히 재생](https://sungjaeyu.github.io/astra-flight-control-bench/low/)
+[추론 설정 비교로 돌아가기](../README.ko.md) · [English](low.md) · [두 비행을 나란히 재생](https://sungjaeyu.github.io/astra-flight-control-bench/low/?lang=ko)
 
 기본 4개 시나리오와 프롬프트 3종을 조합해 각 조건을 10회 반복했다. 후속 비교에는 조건별 1·2회차 24편이 포함된다. 아래 명령은 저장소 루트에서 실행한다.
 

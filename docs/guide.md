@@ -4,6 +4,7 @@
 
 | Question | Where to look |
 |---|---|
+| How does PID compare? | [Methods and wind results](../baseline/README.md), [controller](../baseline/controller.py), [matched results](../baseline/pairs.csv) |
 | What could the pilot see? | [Prompt construction](../protocol.py), [original prompts](../results/prompts.json), [instrument tool](../sensor.py) |
 | Who controlled the aircraft? | [Targets and servos](../engine.py), [JSBSim and scoring](../sim.py), [additional winds](../reasoning/winds.py) |
 | How was each session isolated? | [Process launch](../isolate.py) and [session design](../PROTOCOL.md#session-isolation-and-audit-boundary) |
@@ -19,7 +20,7 @@ Find the row with `effort=low` and `id=D1_2` in [flights.csv](../reasoning/fligh
 
 ## Rebuild the public demo
 
-The [comparison exporter](../reasoning/replay.py) injects replay data into [viewer.in](../reasoning/viewer.in). The [offline verification steps](../reasoning/README.md#offline-verification) produce `rebuilt/index.html`. Compare it against `reasoning/index.html` after regenerating the release. The published site uses a separate `gh-pages` branch. Changes on `main` do not deploy automatically.
+Rebuild and verify [the PID data](../baseline/README.md#offline-reproduction) before changing a reference. The [comparison exporter](../reasoning/replay.py) injects replay data into [viewer.in](../reasoning/viewer.in). The [offline verification steps](../reasoning/README.md#offline-verification) produce `rebuilt/index.html`. Compare it against `reasoning/index.html` after regenerating the release. The published site uses a separate `gh-pages` branch. Changes on `main` do not deploy automatically.
 
 | Source on main | Published path |
 |---|---|
@@ -29,4 +30,4 @@ The [comparison exporter](../reasoning/replay.py) injects replay data into [view
 | `reasoning/Astra-Reasoning.pdf` | `results.pdf` |
 | `reasoning/Astra-Reasoning-Cover.png` | `cover.png` |
 
-Keep `.nojekyll` at the site root. For links to a particular flight, use `?run=D1_2&effort=low&at=event`. Omit `at=event` to start at zero. Add `&lang=ko` or `&lang=en` to override the browser language.
+Keep `.nojekyll` at the site root. For links to a particular flight, use `?run=D1_2&effort=low&at=event`. Omit `at=event` to start at zero. Use `effort=pid` to highlight the reference for that start. English is the default on both viewers. Add `&lang=ko` for Korean.

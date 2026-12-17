@@ -25,9 +25,9 @@ from render import GOLD, MINT, MUTED, NAVY, PALE, RULE, WHITE, dot, ease, line, 
 
 W, H, FPS = 1280, 720, 24
 LEVELS = ("low", "medium", "high", "xhigh", "max", "ultra")
-EXTRA = "persistent"
-ALL = LEVELS + (EXTRA,)
-NOTE = "* persistent is an extra CLI option outside the model catalog."
+EXTRA = "pid"
+ALL = (EXTRA,) + LEVELS
+NOTE = "PID uses fixed guidance and feedback. Only Astra receives prompts."
 PANEL = "#0F2631"
 GRAY = "#415B68"
 SKY = "#8DD4FA"
@@ -53,12 +53,17 @@ def sample(track, t):
 
 
 def read_data(path):
-    rows = json.loads(path.read_text(encoding="utf8"))["flights"]
+    data = json.loads(path.read_text(encoding="utf8"))
+    rows = data["flights"]
     # The separate wind challenges have different starting conditions and counts.
     core = [r for r in rows if r["case"] in ("A", "B", "C", "D") and r["effort"] in ALL]
     records = {(r["effort"], r["case"], r["info"], r["repeat"]): r for r in core}
     if len(records) != len(core):
         raise ValueError("Duplicate effort, case, prompt and repeat")
+    for case in "ABCD":
+        pid = data["pid"][case]
+        core.append(pid)
+        records[EXTRA, case, 3, 1] = pid
     clips = {}
     for case in ("B", "D"):
         clips[case] = [records[e, case, 3, 1] for e in ALL]
@@ -79,11 +84,11 @@ def read_data(path):
 
 
 def level_name(e):
-    return e + ("*" if e == EXTRA else "")
+    return {"xhigh": "XHigh", "pid": "PID"}.get(e, e.title())
 
 
 def shade(e):
-    return LILAC if e == EXTRA else WHITE
+    return MINT if e == EXTRA else WHITE
 
 
 def mast(d, title, sub, clock=None, speed=None):
@@ -136,18 +141,27 @@ def opening(clips, t):
     d = ImageDraw.Draw(image)
     art.draw_mark(d, 54, 65, 1.1)
     text(d, 127, 65, "ASTRA FLIGHT CONTROL", 22, PALE, "m")
-    text(d, 51, 208, "Does more", 77, WHITE, "b", maxw=631)
-    text(d, 51, 296, "reasoning help", 77, WHITE, "b", maxw=648)
-    text(d, 51, 384, "Astra land?", 77, MINT, "b", maxw=638)
+    text(d, 51, 208, "Astra vs PID", 77, WHITE, "b", maxw=631)
+    text(d, 51, 296, "Who lands", 77, WHITE, "b", maxw=648)
+    text(d, 51, 384, "closer?", 77, MINT, "b", maxw=638)
     line(d, (55, 501), (589, 501), GRAY, 2)
-    text(d, 55, 546, "6 reasoning levels + 1 extra CLI option", 28, WHITE, "b", maxw=636)
+    text(
+        d,
+        55,
+        546,
+        "14 readings  /  one decision every 2 sim seconds",
+        28,
+        WHITE,
+        "b",
+        maxw=636,
+    )
     text(d, 55, 598, "GPT-6.3 Astra   /   JSBSim   /   Cessna 172P", 23, PALE, maxw=632)
-    text(d, 1225, 663, "LOW   /   D3_1   /   SIMULATION", 17, WHITE, "m", "r")
+    text(d, 1225, 663, "PID   /   D3_1   /   SIMULATION", 17, WHITE, "m", "r")
     return image
 
 
 def ground_track(img, row, t, landing):
-    """Uniform overhead view of the same Low flight as the main camera."""
+    """Uniform overhead view of the same PID flight as the main camera."""
     w, h = 500, 199
     panel = Image.new("RGB", (2 * w, 2 * h), PANEL)
     d = ImageDraw.Draw(panel)
@@ -181,8 +195,10 @@ def ground_track(img, row, t, landing):
     def rot(u, v):
         return (x + u * cos(a) - v * sin(a), y + v * cos(a) + u * sin(a))
 
-    d.polygon([rot(26, 0), rot(-19, -15), rot(-11, 0), rot(-19, 15)], WHITE, NAVY, width=3)
-    text(d, 2 * (176 if landing else 22), 52, "LOW  /  GROUND TRACK", 33, PALE, "m")
+    d.polygon(
+        [rot(26, 0), rot(-19, -15), rot(-11, 0), rot(-19, 15)], WHITE, NAVY, width=3
+    )
+    text(d, 2 * (176 if landing else 22), 52, "PID  /  GROUND TRACK", 33, PALE, "m")
     text(d, 847, 52, "N", 34, WHITE, "m")
     line(d, (883, 52), (947, 52), WHITE, 3)
     d.polygon([(956, 52), (937, 44), (937, 60)], WHITE)
@@ -197,7 +213,7 @@ def profiles(img, rows, t, landing):
     """True north/altitude positions, with magnified attitude symbols."""
     d = ImageDraw.Draw(img)
     y0, step = 144, 68
-    text(d, 523, 117, "SETTING", 16, MUTED, "m")
+    text(d, 523, 117, "PILOT", 16, MUTED, "m")
     text(d, 799, 117, "SIDE VIEW    /    NORTH →", 16, MUTED, "m", "m")
     for x, field in [(1019, "AGL (m)"), (1134, "ERROR (m)"), (1246, "STATUS")]:
         text(d, x, 117, field, 16, MUTED, "m", "r")
@@ -238,7 +254,9 @@ def profiles(img, rows, t, landing):
             dot(pen, *xy(row["event_N"], 0), 7, GOLD)
         rot = art.body_matrix(s["hdg"], s["pitch"], s["roll"])
         art.draw_aircraft(lane, pen, s, rot, art.camera(-90, 0), *pos, 10.3)
-        img.paste(lane.resize((330, step - 2), Image.Resampling.LANCZOS), (636, top + 1))
+        img.paste(
+            lane.resize((330, step - 2), Image.Resampling.LANCZOS), (636, top + 1)
+        )
         text(d, 1019, center, f"{s['H']:.1f}", 21, PALE, "m", "r")
         err = (
             (row["abs_aim_error"] if event else None)
@@ -274,11 +292,14 @@ def compare(rows, tvid, speed, landing):
     title = "180° turn to land" if landing else "Crosswind takeoff"
     mast(d, title, f"{code}   /   Wind 3 m/s east", t, speed)
     view, s = camera_image(rows[0], t, landing)
-    edge = [round(203 * ease((78 - min(y, view.height - y)) / 63)) for y in range(view.height)]
+    edge = [
+        round(203 * ease((78 - min(y, view.height - y)) / 63))
+        for y in range(view.height)
+    ]
     mask = Image.frombytes("L", (1, view.height), bytes(edge)).resize(view.size)
     view.paste(NAVY, (0, 0, *view.size), mask)
     img.paste(view, (0, 90))
-    text(d, 23, 122, "LOW   /   CHASE CAMERA", 16, WHITE, "m")
+    text(d, 23, 122, "PID   /   CHASE CAMERA", 16, WHITE, "m")
     text(d, 22, 397, f"{round(s['roll'], 1) or 0:+.1f}° bank", 21, WHITE, "b")
     text(d, 476, 397, f"{s['CAS']:.1f} kt", 21, WHITE, "b", "r")
     ground_track(img, rows[0], t, landing)
@@ -286,17 +307,15 @@ def compare(rows, tvid, speed, landing):
     d.rectangle((0, 624, W, 627), RULE)
     d.rectangle((0, 624, round(t / span * W), 627), MINT)
     if not landing and t < 12:
-        caption = "Astra reads the instruments and sets new controls every two simulated seconds."
+        caption = "Same sensors, commands and 120 Hz servos. Simulation pauses for each decision."
     elif not landing:
         caption = "At 50 ft above ground, how far is each aircraft from the runway centerline?"
     elif t < 20:
-        caption = "All seven start heading south. Each must turn left and line up with runway 36."
+        caption = "Both pilots start heading south. Each must turn left and line up with runway 36."
     elif t < 39:
         caption = "At first contact, we measure distance along the runway from the 150 m target."
     else:
-        caption = (
-            "A passing landing also requires at least five seconds on the runway after contact."
-        )
+        caption = "A passing landing also requires at least five seconds on the runway after contact."
     foot(d, caption)
     return img
 
@@ -316,11 +335,13 @@ def paired(clips, elapsed):
     img = Image.new("RGB", (W, H), NAVY)
     d = ImageDraw.Draw(img)
     mast(d, "How close was each flight?", "CROSSWIND  /  P3  /  RUN 1")
-    text(d, 36, 184, "SETTING", 17, MUTED, "m")
+    text(d, 36, 184, "PILOT", 17, MUTED, "m")
     for j, e in enumerate(ALL):
         y = 241 + 56 * j
         if j % 2 or e == EXTRA:
-            d.rectangle((25, y - 27, W - 25, y + 27), "#172438" if e == EXTRA else PANEL)
+            d.rectangle(
+                (25, y - 27, W - 25, y + 27), "#172438" if e == EXTRA else PANEL
+            )
         text(d, 37, y, level_name(e), 24, shade(e), "b", maxw=161)
     for case, x, ink, name, axis in [
         ("B", 219, SKY, "Takeoff at 50 ft", ("West", "Centerline", "East")),
@@ -336,7 +357,17 @@ def paired(clips, elapsed):
         mid = x + 164
         text(d, x, 184, f"{extent} m {axis[0].lower()}", 16, MUTED, "r", maxw=102)
         text(d, mid, 184, axis[1], 17, PALE, "b", "m", maxw=106)
-        text(d, x + 328, 184, f"{extent} m {axis[2].lower()}", 16, MUTED, "r", "r", maxw=102)
+        text(
+            d,
+            x + 328,
+            184,
+            f"{extent} m {axis[2].lower()}",
+            16,
+            MUTED,
+            "r",
+            "r",
+            maxw=102,
+        )
         for k in (-2, -1, 0, 1, 2):
             xi = mid + 82 * k
             line(d, (xi, 210), (xi, 604), GRAY if k else PALE, 1 if k else 2)
@@ -353,26 +384,29 @@ def paired(clips, elapsed):
             dot(d, pos, y, 9, NAVY)
             dot(d, pos, y, 6, color)
             text(d, x + 465, y, f"{v:+.2f} m", 22, color, "m", "r", maxw=121)
-    foot(d, "Negative values mean west of the centerline or short of the landing target.")
+    foot(
+        d, "Negative values mean west of the centerline or short of the landing target."
+    )
     return img
 
 
 def summary(core, elapsed):
     img = Image.new("RGB", (W, H), NAVY)
     d = ImageDraw.Draw(img)
-    catalog = [r for r in core if r["effort"] in LEVELS]
 
     def passed(rows):
         return f"{sum(r['result']=='pass' for r in rows)}/{len(rows)}"
 
-    mast(d, passed(catalog) + " flights passed across six levels", "CORE  /  A–D  /  P1–P3")
+    mast(d, "Astra vs PID  /  Mean absolute error", "CORE  /  A–D  /  P1–P3")
     groups = [[r for r in core if r["effort"] == e] for e in ALL]
-    text(d, 36, 171, "SETTING", 17, MUTED, "m")
+    text(d, 36, 171, "PILOT", 17, MUTED, "m")
     text(d, 323, 171, "PASSED", 17, MUTED, "m", "r")
     for j, (e, group) in enumerate(zip(ALL, groups)):
         y = 237 + 56 * j
         if j % 2 or e == EXTRA:
-            d.rectangle((25, y - 27, W - 25, y + 27), "#172438" if e == EXTRA else PANEL)
+            d.rectangle(
+                (25, y - 27, W - 25, y + 27), "#172438" if e == EXTRA else PANEL
+            )
         text(d, 37, y, level_name(e), 24, shade(e), "b", maxw=164)
         color = MINT if all(r["result"] == "pass" for r in group) else WHITE
         text(d, 323, y, passed(group), 24, color, "m", "r", maxw=110)
@@ -399,12 +433,30 @@ def summary(core, elapsed):
                 if length > 0:
                     d.rectangle((x, y - 7, x + length, y + 7), col)
             text(
-                d, x + 381, y, f"{v:.2f} m" if v is not None else "—", 23, WHITE, "m", "r", maxw=113
+                d,
+                x + 381,
+                y,
+                f"{v:.2f} m" if v is not None else "—",
+                23,
+                WHITE,
+                "m",
+                "r",
+                maxw=113,
             )
-    caption = "Mean absolute error across calm and crosswind flights. Lower is better."
+    caption = "PID counts each distinct start once. Astra flew six trials per setting and start."
     if missing:
         caption = "Mean absolute error uses available measurements. Pass counts include every core flight."
     foot(d, caption)
+    d.rectangle((24, 673, 955, 716), NAVY)
+    text(
+        d,
+        33,
+        694,
+        "PID tuned in calm air. Astra ran on six listed settings. Simulation only.",
+        18,
+        LILAC,
+        maxw=895,
+    )
     return img
 
 
@@ -479,7 +531,7 @@ def encode(clips, core, output):
         "-movflags",
         "+faststart",
         "-metadata",
-        "title=Astra Flight Control | Reasoning comparison",
+        "title=Astra Flight Control | Astra vs PID",
         str(output),
     ]
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -517,7 +569,7 @@ def main():
         parser.error("--output must have the extension .mp4")
     art.setup_fonts(args.fonts)
     clips, core = read_data(args.input)
-    print(f"{len(core)} core flights, {len(ALL)} settings", flush=True)
+    print(f"{len(core)} core records including four unique PID starts", flush=True)
     encode(clips, core, args.output)
 
 
