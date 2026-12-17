@@ -1,0 +1,92 @@
+{
+  "complete": true,
+  "flights": 120,
+  "unique_threads": 120,
+  "commands": 2247,
+  "ticks": 524353,
+  "outcomes": {
+    "pass": 120
+  },
+  "pairs": 540,
+  "matching_pairs": {
+    "first_command": 170,
+    "all_commands": 0,
+    "all_observations": 0,
+    "all_positions_120hz": 0,
+    "same_pass_fail": 540
+  },
+  "first_command_difference_s": {
+    "2": 66,
+    "6": 13,
+    "4": 63,
+    "8": 14,
+    "0": 370,
+    "16": 1,
+    "12": 5,
+    "14": 2,
+    "10": 6
+  },
+  "results_csv_checked": true,
+  "conditions": {
+    "A1": {
+      "n": 10,
+      "passes": 10,
+      "unique_controls": 10
+    },
+    "A2": {
+      "n": 10,
+      "passes": 10,
+      "unique_controls": 10
+    },
+    "A3": {
+      "n": 10,
+      "passes": 10,
+      "unique_controls": 10
+    },
+    "B1": {
+      "n": 10,
+      "passes": 10,
+      "unique_controls": 10
+    },
+    "B2": {
+      "n": 10,
+      "passes": 10,
+      "unique_controls": 10
+    },
+    "B3": {
+      "n": 10,
+      "passes": 10,
+      "unique_controls": 10
+    },
+    "C1": {
+      "n": 10,
+      "passes": 10,
+      "unique_controls": 10
+    },
+    "C2": {
+      "n": 10,
+      "passes": 10,
+      "unique_controls": 10
+    },
+    "C3": {
+      "n": 10,
+      "passes": 10,
+      "unique_controls": 10
+    },
+    "D1": {
+      "n": 10,
+      "passes": 10,
+      "unique_controls": 10
+    },
+    "D2": {
+      "n": 10,
+      "passes": 10,
+      "unique_controls": 10
+    },
+    "D3": {
+      "n": 10,
+      "passes": 10,
+      "unique_controls": 10
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "n": 120,
+  "passed": 120,
+  "ticks": 524353,
+  "commands": 2247,
+  "pairs": 540,
+  "same_first": 170,
+  "same_commands": 0,
+  "same_xyz": 0,
+  "same_binary": 540,
+  "divergence": {
+    "2": 66,
+    "6": 13,
+    "4": 63,
+    "8": 14,
+    "0": 370,
+    "16": 1,
+    "12": 5,
+    "14": 2,
+    "10": 6
+  },
+  "outcomes": {
+    "pass": 120
+  },
+  "overall_pass_all": {
+    "2": 1.0,
+    "4": 1.0,
+    "10": 1.0
+  },
+  "telemetry": {
+    "flights": 96,
+    "gap_median_s": 3.0437,
+    "wall_median_s": 85.185,
+    "input_tokens_median": 453648.0,
+    "cached_input_tokens_median": 431026.0,
+    "output_tokens_median": 821.0,
+    "reasoning_output_tokens_median": 0.0
+  }
+}
