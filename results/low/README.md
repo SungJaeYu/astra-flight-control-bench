@@ -1,4 +1,4 @@
-# Reading the data
+# Reading the original Low study data
 
 All table units are meters, seconds, degrees and meters per second unless otherwise indicated. CAS is in knots. Blank cells denote a metric unavailable for that run. A zero is a recorded numeric value.
 
@@ -24,6 +24,6 @@ All table units are meters, seconds, degrees and meters per second unless otherw
 - `first_action_diff_s` and `first_sensor_diff_s` use the model's two-second decision clock. `first_state_diff_tick` checks every recorded field at 120 Hz. `first_xyz_diff_tick` checks only position. A blank divergence value means that sequence matched through termination. A value of zero is a difference at the first step.
 - `value_1` and `value_2` in the pair table compare absolute gate offset for takeoff or the signed N coordinate of landing contact. `abs_gap` is the absolute difference between those two values.
 - `wall_s` includes setup and shutdown. The timing and token columns cover repetitions 3 to 10. `decision_gap_s` excludes the first action of each flight. Raw usage fields are cumulative across calls within a flight and include cached context.
-- Distribution suffixes are n, mean, sd, median, p90 and worst. Worst denotes the largest value. `pass_all_k` is the fraction of all k-element subsets in which every flight passed. See [protocol](../PROTOCOL.md) for assumptions.
+- Distribution suffixes are n, mean, sd, median, p90 and worst. Worst denotes the largest value. `pass_all_k` is the fraction of all k-element subsets in which every flight passed. See [protocol](../../docs/PROTOCOL.md) for assumptions.
 
-The [event archive](../data/events.jsonl.gz) contains the original flight records and the available event timing. The [interruption log](../data/interrupted.json) preserves unscored partial attempts separately.
+The [event archive](../../data/low/events.jsonl.gz) contains the original flight records and the available event timing. The [interruption log](../../data/low/interrupted.json) preserves unscored partial attempts separately.

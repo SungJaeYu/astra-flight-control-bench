@@ -6,12 +6,12 @@ import json
 import unittest
 from unittest import mock
 from statistics import mean
-from baseline import bench
-from baseline.controller import Pilot, PID
+from experiments import bench
+from src.controller import Pilot, PID
 
 
 def table(file):
-    with (bench.HERE / file).open(encoding="utf-8-sig") as f:
+    with (bench.REFERENCE / file).open(encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
 
 
@@ -19,7 +19,7 @@ class TestReference(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         bench.winds.enable()
-        cls.pid = json.loads((bench.HERE / "pid.json").read_text())
+        cls.pid = json.loads((bench.REFERENCE / "pid.json").read_text())
 
     def test_pid_sign_and_clamp(self):
         loop = PID(2, 1, 3, 5)
@@ -72,7 +72,7 @@ class TestReference(unittest.TestCase):
 
     def test_matches(self):
         pairs = table("pairs.csv")
-        flights = table("../reasoning/flights.csv")
+        flights = table("../astra/flights.csv")
         self.assertEqual(len(pairs), 196)
         self.assertEqual(len({(r["astra_effort"], r["astra_id"]) for r in pairs}), 196)
         for a, b in zip(flights, pairs, strict=True):
@@ -107,10 +107,10 @@ class TestReference(unittest.TestCase):
                 )
 
     def test_frozen_controller(self):
-        summary = json.loads((bench.HERE / "checks.json").read_text())
+        summary = json.loads((bench.REFERENCE / "checks.json").read_text())
         self.assertEqual(
             summary["controller_sha256"],
-            hashlib.sha256((bench.HERE / "controller.py").read_bytes()).hexdigest(),
+            hashlib.sha256((bench.ROOT / "src/controller.py").read_bytes()).hexdigest(),
         )
         self.assertEqual(summary["distinct_paths"], 8)
 

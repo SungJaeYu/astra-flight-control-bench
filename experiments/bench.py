@@ -1,16 +1,17 @@
 """Fly one fresh outer-loop PID against every archived Astra trial, offline."""
 
-import argparse, csv, hashlib, json, sys
+import argparse, csv, hashlib, json
 from pathlib import Path
 from statistics import mean
 from collections import Counter
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-sys.path[:0] = [str(ROOT / "reasoning"), str(ROOT)]
-import replay, sim, fly, winds, compare, run
-from baseline.controller import Pilot
-from verify import require
+from analysis import compare, replay
+from analysis.verify import require
+from experiments import run
+from src import ROOT, fly, sim, winds
+from src.controller import Pilot
+
+REFERENCE = ROOT / "results/pid"
 
 
 def digest(o):
@@ -67,8 +68,8 @@ def export(out):
     run.check_source()
     winds.enable()
     winds.check_starts(sim.CASES)
-    records = replay.load(ROOT / "reasoning/data", True)
-    with (ROOT / "reasoning/flights.csv").open(encoding="utf-8-sig") as f:
+    records = replay.load(ROOT / "data/astra", True)
+    with (ROOT / "results/astra/flights.csv").open(encoding="utf-8-sig") as f:
         original = list(csv.DictReader(f))
     expected = {
         (r["effort"], r["case"], int(r["info"]), int(r["repeat"])): r for r in original
@@ -182,7 +183,7 @@ def export(out):
     compare.write(out / "summary.csv", summary)
     checks = dict(
         controller_sha256=hashlib.sha256(
-            (HERE / "controller.py").read_bytes()
+            (ROOT / "src/controller.py").read_bytes()
         ).hexdigest(),
         matched=len(rows),
         passed=sum(row["pid_pass"] == "pass" for row in rows),
@@ -202,5 +203,5 @@ def export(out):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=HERE)
+    parser.add_argument("--output", type=Path, default=ROOT / "rebuilt/pid")
     export(parser.parse_args().output)

@@ -1,13 +1,12 @@
 """Generate the 4:5 results document and comparison poster from the verified replay."""
 
-import argparse, json, sys
+import argparse, json
 from pathlib import Path
 from types import SimpleNamespace
 from statistics import mean
 import fitz
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "tools"))
 import report as art
 from report import M, W, MINT, AMBER, WHITE, NAVY, LINE, SUB, DUST, GRID
 
@@ -292,7 +291,7 @@ def make(src, out):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=HERE / "replay.json")
-    parser.add_argument("--out", type=Path, default=HERE)
+    parser.add_argument("--input", type=Path, default=HERE.parent / "rebuilt/replay.json")
+    parser.add_argument("--out", type=Path, default=HERE.parent / "rebuilt")
     args = parser.parse_args()
     make(args.input, args.out)

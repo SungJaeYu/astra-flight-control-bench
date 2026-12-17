@@ -1,7 +1,7 @@
 """Rebuild the synchronized comparison from recorded replay data.
 
 From the repository root, run
-    python reasoning/render_compare.py --input reasoning/replay.json --output compare.mp4
+    python tools/render_compare.py --input rebuilt/replay.json --output compare.mp4
 
 Requires Pillow and FFmpeg with libx264. Fonts match tools/render.py.
 No model, network connection, or JSBSim installation is used here.
@@ -14,12 +14,10 @@ from math import ceil, cos, radians, sin
 from pathlib import Path
 from statistics import mean
 import subprocess
-import sys
 
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "tools"))
 import render as art  # Aircraft mesh, orthographic camera, and type.
 from render import GOLD, MINT, MUTED, NAVY, PALE, RULE, WHITE, dot, ease, line, text
 
@@ -559,7 +557,7 @@ def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--input", type=Path, default=HERE / "replay.json")
+    parser.add_argument("--input", type=Path, default=HERE.parent / "rebuilt/replay.json")
     parser.add_argument("--output", type=Path, required=True, help="Output .mp4 file")
     parser.add_argument(
         "--fonts", type=Path, help="Optional Inter and DejaVu Sans Mono font folder"

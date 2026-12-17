@@ -2,7 +2,7 @@
 
 Run from the repository root. Add --partial during a campaign to permit missing
 files. Incomplete or inconsistent files still fail. For the released results,
-add --results-csv results/flights.csv to check the published score table.
+add --results-csv results/low/flights.csv to check the published score table.
 """
 
 import argparse
@@ -16,9 +16,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from fly import TOOL
-from protocol import panel, prompt
-from sim import CASES, RATE, Plane, validate
+from src import fly, protocol, sim
 
 
 def require(condition, message):
@@ -61,8 +59,8 @@ def replay_controls(record, case, level, repeat, events):
         "metadata does not match filename",
     )
 
-    aircraft = Plane(case)
-    message = prompt(case, level, aircraft.panel(), TOOL)
+    aircraft = sim.Plane(case)
+    message = protocol.prompt(case, level, aircraft.panel(), fly.TOOL)
     digest = hashlib.sha256(message.encode()).hexdigest()
     require(
         record["prompt"] == message and record["prompt_sha256"] == digest,
@@ -73,7 +71,7 @@ def replay_controls(record, case, level, repeat, events):
     for step, event in enumerate(events):
         t = 2 * step
         require(
-            aircraft.result is None and aircraft.tick == t * RATE,
+            aircraft.result is None and aircraft.tick == t * sim.RATE,
             f"command after simulator termination at t={t}",
         )
         require(
@@ -94,11 +92,11 @@ def replay_controls(record, case, level, repeat, events):
             all(type(x) in (int, float) for x in action),
             f"non-numeric command at t={t}",
         )
-        validate(action)
+        sim.validate(action)
         observations.append(aircraft.panel())
         commands.append(action)
         aircraft.apply(action)
-        expected = "DONE" if aircraft.result else panel(t + 2, aircraft.panel())
+        expected = "DONE" if aircraft.result else protocol.panel(t + 2, aircraft.panel())
         require(
             event[6] == [{"type": "text", "text": expected}],
             f"simulator response mismatch after t={t}",
@@ -171,7 +169,7 @@ def verify(folder, repeats=10, partial=False, results_csv=None):
     """Measure all unordered pairs within each fixed scenario and prompt."""
     folder = Path(folder)
     require(repeats > 0, "expected repeats must be positive")
-    design = list(itertools.product(CASES, (1, 2, 3)))
+    design = list(itertools.product(sim.CASES, (1, 2, 3)))
     expected = {f"{c}{l}_{i}.json" for c, l in design for i in range(1, repeats + 1)}
     present = {p.name for p in folder.glob("*.json")}
     require(present, "no flight logs")

@@ -2,15 +2,15 @@
 
 import json
 import unittest
-from baseline import bench
-from baseline.controller import Pilot
+from experiments import bench
+from src.controller import Pilot
 
 
 class StrictReplay(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         bench.winds.enable()
-        cls.pid = json.loads((bench.HERE / "pid.json").read_text())
+        cls.pid = json.loads((bench.REFERENCE / "pid.json").read_text())
 
     def test_original_initial_panels(self):
         bench.winds.check_starts(bench.sim.CASES)

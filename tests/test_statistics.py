@@ -1,10 +1,10 @@
 """Check that reliability and distribution formulas retain their denominators."""
 
 import unittest
-from analyze import metrics, distribution
-from contrasts import contrast
+from analysis.analyze import metrics, distribution
+from analysis.contrasts import contrast
 from random import Random
-from resources import describe
+from analysis.resources import describe
 
 
 class Statistics(unittest.TestCase):

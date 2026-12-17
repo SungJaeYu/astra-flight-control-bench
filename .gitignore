@@ -5,11 +5,10 @@ __pycache__/
 /flights/
 /timing/
 /interrupted/
-/results/traces/
-/results/viewer-data.json
+/results/low/traces/
+/results/low/viewer-data.json
 *.log
 .DS_Store
-/reasoning/replay.json
 /rebuilt/
 /new-trials/
 /new-archive/

@@ -475,7 +475,7 @@ def bar(d, extra):
 
 def extract(root, n):
     sys.path.insert(0, str(root))
-    from compare import inspect
+    from analysis.compare import inspect
 
     rows = []
     both = {}
@@ -868,7 +868,7 @@ def encode(both, rows, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
-    parser.add_argument("--out", type=Path, default=Path.cwd())
+    parser.add_argument("--out", type=Path, default=ROOT / "demo/low")
     parser.add_argument("--fonts", type=Path)
     parser.add_argument("--repeats", type=int, default=10)
     parser.add_argument("--preview", action="store_true")

@@ -9,15 +9,16 @@ import tempfile
 import unittest
 from unittest import mock
 from collections import Counter
-import run, replay, winds
-import fly, sim, verify
+from analysis import replay, verify
+from experiments import run
+from src import ROOT, fly, sim, winds
 
 
 class MatrixTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         winds.enable()
-        cls.low = list(replay.read(replay.HERE.parent / "data/events.jsonl.gz"))
+        cls.low = list(replay.read(ROOT / "data/low/events.jsonl.gz"))
 
     def test_schedule(self):
         for levels in (run.EFFORTS, run.EFFORTS[:6], ["low"]):
@@ -37,7 +38,7 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(
             [
                 m["effort"]
-                for m in json.loads((replay.HERE / "catalog.json").read_text())[
+                for m in json.loads((ROOT / "reasoning/catalog.json").read_text())[
                     "supported_reasoning_levels"
                 ]
             ],
@@ -46,8 +47,8 @@ class MatrixTests(unittest.TestCase):
 
     def test_frozen_prompts(self):
         run.check_source()
-        pid = json.loads((replay.HERE.parent / "baseline/pid.json").read_text())
-        records = replay.load(replay.HERE / "data", True)
+        pid = json.loads((ROOT / "results/pid/pid.json").read_text())
+        records = replay.load(ROOT / "data/astra", True)
         self.assertEqual(len(records), 196)
         for row in [*self.low, *records.values()]:
             d = row["flight"]
@@ -58,8 +59,8 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(len({r["flight"]["prompt"] for r in records.values()}), 16)
 
     def test_recorded_decisions(self):
-        records = replay.load(replay.HERE / "data", True)
-        with (replay.HERE / "flights.csv").open(encoding="utf-8-sig") as f:
+        records = replay.load(ROOT / "data/astra", True)
+        with (ROOT / "results/astra/flights.csv").open(encoding="utf-8-sig") as f:
             rows = list(csv.DictReader(f))
         self.assertEqual(len(rows), 196)
         self.assertEqual(len({r["thread_hash"] for r in rows}), 196)

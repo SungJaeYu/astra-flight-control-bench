@@ -70,5 +70,5 @@ def build(folder):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", default=Path("results"), type=Path)
+    p.add_argument("--out", default=Path("results/low"), type=Path)
     build(p.parse_args().out)

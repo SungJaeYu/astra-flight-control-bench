@@ -2,12 +2,12 @@
 
 import argparse, collections, gzip, hashlib, json, math, statistics, itertools
 from pathlib import Path
-import run, winds
-import compare, fly, sim, verify
-from verify import require
+from analysis import compare, verify
+from analysis.verify import require
+from experiments import run
+from src import ROOT, fly, sim, winds
 from statistics import mean, median
 
-HERE = Path(__file__).resolve().parent
 CORE = "ABCD"
 LEVELS = run.EFFORTS
 FIELDS = "E N H pitch roll hdg CAS".split()
@@ -47,11 +47,11 @@ def load(folder, reuse):
 
     if reuse:
         require(
-            (HERE.parent / "data/CLI_VERSION").read_bytes()
+            (ROOT / "data/low/CLI_VERSION").read_bytes()
             == (folder / "CLI_VERSION").read_bytes(),
             "CLI versions differ",
         )
-        for row in read(HERE.parent / "data/events.jsonl.gz"):
+        for row in read(ROOT / "data/low/events.jsonl.gz"):
             if row["flight"]["repeat"] <= 2:
                 add(dict(effort="low", **row))
     for row in read(folder / "events.jsonl.gz"):
@@ -297,7 +297,7 @@ def export(records, out, stops, viewer=True):
     print(totals, flush=True)
     # Store only the eight distinct PID paths. Each is independent of the
     # language prompt. Display them by physical case, never by model setting.
-    pid = json.loads((HERE.parent / "baseline/pid.json").read_text())
+    pid = json.loads((ROOT / "results/pid/pid.json").read_text())
     require(set(pid) == set(sim.CASES), "incomplete PID reference")
     for case, item in pid.items():
         require(
@@ -313,15 +313,15 @@ def export(records, out, stops, viewer=True):
     )
     (out / "replay.json").write_text(data)
     if viewer:
-        template = (HERE / "viewer.in").read_text()
+        template = (ROOT / "demo/viewer.in").read_text()
         require(template.count("__REPLAY_DATA__") == 1, "invalid viewer template")
         (out / "index.html").write_text(template.replace("__REPLAY_DATA__", data))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=HERE / "data")
-    parser.add_argument("--output", type=Path, default=HERE)
+    parser.add_argument("--source", type=Path, default=ROOT / "data/astra")
+    parser.add_argument("--output", type=Path, default=ROOT / "rebuilt")
     parser.add_argument(
         "--fresh-low",
         action="store_true",

@@ -19,7 +19,7 @@ def save(path, data):
 
 def main():
     seen = set()
-    with gzip.open("data/events.jsonl.gz", "rt", encoding="utf8") as f:
+    with gzip.open("data/low/events.jsonl.gz", "rt", encoding="utf8") as f:
         for line in f:
             record = json.loads(line)
             name = record["id"]
@@ -39,7 +39,7 @@ def main():
                 )
     if len(seen) != 120:
         raise ValueError(f"Expected 120 flights, found {len(seen)}")
-    save(Path("flights/CLI_VERSION"), Path("data/CLI_VERSION").read_bytes())
+    save(Path("flights/CLI_VERSION"), Path("data/low/CLI_VERSION").read_bytes())
     print(f"{len(seen)} scored flights unpacked")
 
 

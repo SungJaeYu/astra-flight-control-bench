@@ -1,7 +1,7 @@
 """Export the English Astra Flight Control document and its 4:5 cover.
 
 Run after analyze.py, for example
-    python tools/report.py --data results/viewer-data.json --out media
+    python tools/report.py --data results/low/viewer-data.json --out demo/low
 
 Requires reportlab and PyMuPDF. The two embedded typefaces are part of
 ReportLab's Bitstream Vera distribution. No browser or network is used.
@@ -452,7 +452,7 @@ def export(data, out):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=Path("results/viewer-data.json"))
-    parser.add_argument("--out", type=Path, default=Path("media"))
+    parser.add_argument("--data", type=Path, default=Path("results/low/viewer-data.json"))
+    parser.add_argument("--out", type=Path, default=Path("demo/low"))
     args = parser.parse_args()
     export(args.data, args.out)

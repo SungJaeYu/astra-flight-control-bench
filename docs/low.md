@@ -4,11 +4,11 @@
 
 This study used ten repeats for each of four scenarios and three prompts. The later comparison includes repeats 1 and 2 from every cell, a total of 24 shared flights. Run all commands below from the repository root.
 
-[Original video](../media/Astra-Flight-Control.mp4) · [Original PDF](../media/Astra-Flight-Control.pdf) · [Low replay](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/index.html) · [Original data](../results)
+[Original video](../demo/low/Astra-Flight-Control.mp4) · [Original PDF](../demo/low/Astra-Flight-Control.pdf) · [Low replay](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/demo/low/index.html) · [Original data](../results/low)
 
 **Can a language model fly a 180° approach and land in a crosswind using only instrument readings?** GPT-6.3 Astra on Low passed **30/30 crosswind landings** in this JSBSim setup. Across all 120 flights, **0/540** matched pairs used exactly the same sequence of commands.
 
-[![JSBSim replay of run D3_1 through the banked approach and touchdown](../media/approach.gif)](../media/Astra-Flight-Control.mp4)
+[![JSBSim replay of run D3_1 through the banked approach and touchdown](../demo/low/approach.gif)](../demo/low/Astra-Flight-Control.mp4)
 
 *An accelerated replay of D3_1, the first P3 crosswind landing. The film also shows takeoff B3_1 and the full result distribution. The pilot saw only numbers. All graphics were rendered afterwards.*
 
@@ -27,7 +27,7 @@ Values are **mean absolute error in meters**. For takeoff this is lateral offset
 
 - The three landing means across both winds were **20.71 / 8.85 / 9.68 m** for P1 / P2 / P3. Mean absolute lateral offset at touchdown was 0.13 m.
 - Takeoff offset averaged **1.08 m in calm air** and **4.39 m with crosswind** across prompts.
-- Adding flight guidance to the scoring rules changed landing error by **+1.47 m [-5.90, +9.10]** in calm air and **+0.20 m [-5.14, +5.69]** in wind. Brackets show exploratory 95% bootstrap intervals for P3 minus P2. With only 10 runs per cell the ranking is uncertain. [All comparisons](../results/contrasts.csv)
+- Adding flight guidance to the scoring rules changed landing error by **+1.47 m [-5.90, +9.10]** in calm air and **+0.20 m [-5.14, +5.69]** in wind. Brackets show exploratory 95% bootstrap intervals for P3 minus P2. With only 10 runs per cell the ranking is uncertain. [All comparisons](../results/low/contrasts.csv)
 
 <details>
 <summary>All 12 cells, dispersion and first-command matches</summary>
@@ -67,21 +67,21 @@ There are 45 pairs per condition. Pairs reuse flights. The first command matched
 
 Each flight started in a fresh ephemeral CLI session with one user prompt and the first 14 numeric readings. Every two simulated seconds, Astra chose pitch and bank targets, throttle and ground heading. Fixed servos followed those commands at 120 Hz. JSBSim paused during inference. The landing task required a banked left turn, main-gear contact within the scoring envelope and at least five seconds on the runway.
 
-A separate replay checked **2,247 commands** over **524,353 simulation ticks**. The median wall time per flight was 85.2 s. The median gap from a tool response to the next control request was 3.04 s across the 96 runs with event timing. All 1,703 measured gaps exceeded the simulated two-second command period. These timings include infrastructure delays. [Timing and usage](../results/resources.csv)
+A separate replay checked **2,247 commands** over **524,353 simulation ticks**. The median wall time per flight was 85.2 s. The median gap from a tool response to the next control request was 3.04 s across the 96 runs with event timing. All 1,703 measured gaps exceeded the simulated two-second command period. These timings include infrastructure delays. [Timing and usage](../results/low/resources.csv)
 
 **Limits.** Four starting conditions, one aircraft, steady wind, idealized sensor values and one reasoning setting. The prompt variants change both length and content. Default CLI instructions and the tool schema remain. We recorded 4 interrupted processes separately and restarted their unscored slots from fresh sessions. No scored flight was replaced. The findings concern this simulated task only.
 
 ## Replay locally
 
-Save [index.html](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/index.html) to disk and open it in a recent browser. Choose a condition and two repeats, then jump to the first divergent decision or touchdown. The English / Korean viewer works offline. [Download the full project](https://github.com/SungJaeYu/astra-flight-control-bench/archive/refs/heads/main.zip) for the logs and code.
+Save [index.html](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/demo/low/index.html) to disk and open it in a recent browser. Choose a condition and two repeats, then jump to the first divergent decision or touchdown. The English / Korean viewer works offline. [Download the full project](https://github.com/SungJaeYu/astra-flight-control-bench/archive/refs/heads/main.zip) for the logs and code.
 
 ~~~sh
 python -m pip install jsbsim==1.3.3
-python unpack.py
-python -m unittest -v test_bench test_statistics
-python verify.py --results-csv results/flights.csv
+python -m analysis.unpack
+python -m unittest -v tests.test_bench tests.test_statistics
+python -m analysis.verify --results-csv results/low/flights.csv
 ~~~
 
-These commands replay recorded actions without calling a model. See the [flight protocol](../PROTOCOL.md), [column guide](../results/README.md) and [media build instructions](../tools/README.md) for details.
+These commands replay recorded actions without calling a model. See the [flight protocol](PROTOCOL.md), [column guide](../results/low/README.md) and [media build instructions](../tools/README.md) for details.
 
 Independent simulation study · 17 December 2026

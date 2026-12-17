@@ -1,6 +1,6 @@
 # Reasoning, briefing and wind
 
-[Interactive replay](https://sungjaeyu.github.io/astra-flight-control-bench/) · [Overview](../README.md) · [한국어 요약](../README.ko.md) · [Narrated demo · 1:20](Flight-Control-EN.mp4) · [English subtitles](Flight-Control-EN.srt) · [Original 35-second film](Astra-Reasoning.mp4) · [PDF](Astra-Reasoning.pdf) · [Download replay](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/reasoning/index.html) · [Flight data](flights.csv) · [Grouped data](groups.csv) · [Repeat pairs](pairs.csv)
+[Interactive replay](https://sungjaeyu.github.io/astra-flight-control-bench/) · [Overview](../README.md) · [한국어 요약](../README.ko.md) · [Narrated demo · 1:20](../demo/Flight-Control-EN.mp4) · [English subtitles](../demo/Flight-Control-EN.srt) · [Original 35-second film](../demo/Astra-Reasoning.mp4) · [PDF](../demo/Astra-Reasoning.pdf) · [Download replay](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/demo/index.html) · [Flight data](../results/astra/flights.csv) · [Grouped data](../results/astra/groups.csv) · [Repeat pairs](../results/astra/pairs.csv)
 
 Astra chose pitch, bank, throttle and ground heading targets from a panel of 14 numbers in a simulated Cessna 172P. The landing task required a left course reversal, a main-wheel touchdown within the scoring envelope, and at least five seconds of rollout. The pilot received no images. All graphics use data recorded after the corresponding decision.
 
@@ -8,7 +8,7 @@ The **six catalog settings** passed **144/144** core trials. **Persistent** was 
 
 ## PID comparison
 
-The [matched baseline](../baseline/README.md) resets a PID autopilot for each of these 196 records. The table below reports Astra only. The [live viewer](https://sungjaeyu.github.io/astra-flight-control-bench/) overlays the corresponding PID trace and shows it once per physical start in the error distributions. [PID at first contact](https://sungjaeyu.github.io/astra-flight-control-bench/?run=D3_1&effort=pid&at=event)
+The [matched baseline](../results/pid/README.md) resets a PID autopilot for each of these 196 records. The table below reports Astra only. The [live viewer](https://sungjaeyu.github.io/astra-flight-control-bench/) overlays the corresponding PID trace and shows it once per physical start in the error distributions. [PID at first contact](https://sungjaeyu.github.io/astra-flight-control-bench/?run=D3_1&effort=pid&at=event)
 
 ## Design
 
@@ -17,7 +17,7 @@ The [matched baseline](../baseline/README.md) resets a PID autopilot for each of
 - **Core.** A–D × three prompts × two repeats × seven requests = 168 scored flights. To match repetition counts we took repeats 1 and 2 of the original Low archive, in order, and ran 144 new flights for the other requests. No selection by outcome. The 96 other Low flights remain in the [original study](../docs/low.md). Across both studies there are 292 unique scored flights.
 - **Extra.** E–H × P2 × one repeat × seven requests = 28 additional flights. These use new Low sessions too. Neither the extra wind trials nor the original shared-session exploration entered the core comparison.
 - **Isolation.** Each new process used `codex exec --ephemeral --ignore-user-config`, fresh working and configuration directories, zero project instruction bytes, memories disabled and a file-backed subscription login. One user message supplied the mission and first observation. The CLI's built-in instructions and simulator tool definition remained. The model could see earlier exchanges within the same flight. A new flight received no preceding flight data. We checked the logged events, thread fingerprints, and absence of rollout files. These checks cannot prove the absence of every server-side influence.
-- **Timing.** JSBSim paused during inference. Each valid action advanced at most 240 ticks at 120 Hz. The model selected targets every two simulated seconds. Fixed servos tracked the targets. [Exact observation fields, action bounds, initial geometry and scoring](../PROTOCOL.md). The [six original files](../locked.sha256) remain unchanged. [winds.py](winds.py) adds only the extra starting winds, using positive magnitude and the corresponding direction to initialize westward wind before the first reading.
+- **Timing.** JSBSim paused during inference. Each valid action advanced at most 240 ticks at 120 Hz. The model selected targets every two simulated seconds. Fixed servos tracked the targets. [Exact observation fields, action bounds, initial geometry and scoring](../docs/PROTOCOL.md). The [six original files](../src/locked.sha256) remain unchanged. [winds.py](../src/winds.py) adds only the extra starting winds, using positive magnitude and the corresponding direction to initialize westward wind before the first reading.
 - **Order.** Model calls ran concurrently, with launches staggered and concurrency adjusted to available memory. We mixed the main settings and interleaved the wind trials during collection. Low A–D was collected earlier. The runner reproduces the requested cells, not the service schedule. Different session timings, no fixed inference seed and possible backend changes limit causal interpretation.
 
 ## Core results
@@ -34,7 +34,7 @@ The [matched baseline](../baseline/README.md) resets a PID autopilot for each of
 
 ¹ Elapsed wall time is the median across all 24 core flights per setting. It includes startup, network delays, tools and contention. It cannot establish real-time performance.
 
-Every error in the tables below is an absolute distance in meters. Takeoff uses lateral offset at 15.24 m AGL. Landing uses the longitudinal distance between first contact and the 150 m target. A missing gate or contact has no error, while a recorded measurement is included regardless of the verdict. Counts and denominators are in [groups.csv](groups.csv). The two metrics use different axes.
+Every error in the tables below is an absolute distance in meters. Takeoff uses lateral offset at 15.24 m AGL. Landing uses the longitudinal distance between first contact and the 150 m target. A missing gate or contact has no error, while a recorded measurement is included regardless of the verdict. Counts and denominators are in [groups.csv](../results/astra/groups.csv). The two metrics use different axes.
 
 | Case | Task | Steady wind toward east | Initial geometry |
 |---|---|---:|---|
@@ -128,7 +128,7 @@ Across all 84 within-setting pairs, the first action matched in **30**, all comm
 
 ## Audit and exclusions
 
-The [verification summary](checks.json) covers 196 unique session fingerprints, 16 initial user prompts, **3,664 commands** and **855,871 simulator ticks**. The verifier recomputes the initial panel, compares each recorded response with a deterministic JSBSim replay, then compares the terminal metrics with a second reconstruction. They share the same simulator and scoring rules. Tool results must match even if the outer CLI exits early.
+The [verification summary](../results/astra/checks.json) covers 196 unique session fingerprints, 16 initial user prompts, **3,664 commands** and **855,871 simulator ticks**. The verifier recomputes the initial panel, compares each recorded response with a deterministic JSBSim replay, then compares the terminal metrics with a second reconstruction. They share the same simulator and scoring rules. Tool results must match even if the outer CLI exits early.
 
 **4** scored flights included an extra pilot message before DONE. We retained them and recorded `extra_messages` in the flight table. Such text does not advance the simulation. The archive retains these messages.
 
@@ -142,39 +142,38 @@ From the repository root with Python 3.12, after installing the pinned simulatio
 
 ~~~sh
 python -m pip install jsbsim==1.3.3
-python -m unittest discover -s reasoning -p 'test_matrix.py'
-python -m unittest baseline.test_pid
+python -m unittest tests.test_matrix tests.test_pid
 ~~~
 
 These tests check the archived prompts, 3,664 command times and terminal instrument replies, PID decisions and paired summaries. Independent flight tests apply takeoff wind immediately before brake release. Those runs are separate from the published comparison.
 
-To reconstruct every simulator tick, read the [platform caveat and strict checks](../baseline/README.md#exact-replay) first. These commands use the original wind initialization. A differing start stops the export.
+To reconstruct every simulator tick, read the [platform caveat and strict checks](../results/pid/README.md#exact-replay) first. These commands use the original wind initialization. A differing start stops the export.
 
 ~~~sh
-python -m unittest baseline.strict_pid
-python reasoning/replay.py --output rebuilt
+python -m unittest tests.strict_pid
+python -m analysis.replay --output rebuilt
 ~~~
 
-- [Archived new flights](data/events.jsonl.gz) contain one JSON object per new flight with the requested effort, ID, original structured CLI events, per-flight checksum and client timing. [The original Low archive](../data/events.jsonl.gz) supplies the remaining 24. [Interrupted processes](data/interrupted.jsonl.gz) have no score. The archives exclude personal context, credentials, full thread IDs and hidden reasoning.
-- `flights.csv` contains one row per scored flight. Use the pair of `effort` and `id` as its key. `info` is the prompt number. `wind_e` is in m/s. `t_event` is liftoff or first contact. Takeoff error is measured at the climb gate, not liftoff. [Additional fields](../results/README.md).
+- [Archived new flights](../data/astra/events.jsonl.gz) contain one JSON object per new flight with the requested effort, ID, original structured CLI events, per-flight checksum and client timing. [The original Low archive](../data/low/events.jsonl.gz) supplies the remaining 24. [Interrupted processes](../data/astra/interrupted.jsonl.gz) have no score. The archives exclude personal context, credentials, full thread IDs and hidden reasoning.
+- `flights.csv` contains one row per scored flight. Use the pair of `effort` and `id` as its key. `info` is the prompt number. `wind_e` is in m/s. `t_event` is liftoff or first contact. Takeoff error is measured at the climb gate, not liftoff. [Additional fields](../results/low/README.md).
 - `groups.csv` gives summaries at multiple aggregation levels. Select one combination of block, task, wind and prompt before comparing rows. `all` is a subtotal. Do not sum subtotals with their components. `pairs.csv` compares the original two attempts in each matched core condition.
-- `replay.json` is a generated intermediate file. The self-contained [index.html](index.html) embeds this data. Download the HTML and open it locally to compare the seven Astra trajectories and PID on one clock. The display uses 4 Hz samples plus event and final ticks. The original 35-second clip illustrates the first P3 crosswind takeoff and landing for six listed settings and the corresponding PID reference. The plane and scenery are illustrations drawn from recorded poses.
+- `replay.json` is a generated intermediate file. The self-contained [index.html](../demo/index.html) embeds this data. Download the HTML and open it locally to compare the seven Astra trajectories and PID on one clock. The display uses 4 Hz samples plus event and final ticks. The original 35-second clip illustrates the first P3 crosswind takeoff and landing for six listed settings and the corresponding PID reference. The plane and scenery are illustrations drawn from recorded poses.
 - To regenerate media, install [the optional dependencies](../tools/requirements.txt), FFmpeg with libx264 and [the fonts](../tools/README.md). The renderer produces the original silent clip. The narrated demo is a separate edit with English subtitles. Keep the two releases separate.
 
 ~~~sh
-python reasoning/report_compare.py --input rebuilt/replay.json --out rebuilt
-python reasoning/render_compare.py --input rebuilt/replay.json --output rebuilt/Astra-Reasoning.mp4
+python tools/report_compare.py --input rebuilt/replay.json --out rebuilt
+python tools/render_compare.py --input rebuilt/replay.json --output rebuilt/Astra-Reasoning.mp4
 ~~~
 
 ## Run a new campaign
 
-The runner checks pending starts against the archived PID panels before requesting a model flight. A structure strike or panel mismatch stops collection before any flight is submitted. These commands use a logged-in Codex CLI subscription. Check that the [recorded client](data/CLI_VERSION), model and settings are available first. Use a new output directory. The default requests 196 new flights, including Low. For a catalog-only run, pass `--levels low medium high xhigh max ultra`. The archive and comparison builder below expect the full seven-request matrix.
+The runner checks pending starts against the archived PID panels before requesting a model flight. A structure strike or panel mismatch stops collection before any flight is submitted. These commands use a logged-in Codex CLI subscription. Check that the [recorded client](../data/astra/CLI_VERSION), model and settings are available first. Use a new output directory. The default requests 196 new flights, including Low. For a catalog-only run, pass `--levels low medium high xhigh max ultra`. The archive and comparison builder below expect the full seven-request matrix.
 
 ~~~sh
 python -m pip install -r requirements.txt
-python reasoning/run.py new-trials --workers 2
-python reasoning/pack.py new-trials new-archive
-python reasoning/replay.py --source new-archive --fresh-low --output new-results
+python -m experiments.run new-trials --workers 2
+python -m experiments.pack new-trials new-archive
+python -m analysis.replay --source new-archive --fresh-low --output new-results
 ~~~
 
 To reproduce the released sampling plan, pass `--reuse-low` to both the collection and packing commands and omit `--fresh-low` on replay. This reuses the original first two Low repeats in A–D. Review interrupted attempts before resuming. The runner skips existing records. Its `--archive-interrupted` option separates unscored, killed processes. Other exceptions need inspection.

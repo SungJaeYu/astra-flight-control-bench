@@ -1,7 +1,6 @@
 """Recompute the flight metrics and first disagreement from recorded CLI tool calls only."""
 
-from fly import initial, sha, audit
-from sim import course
+from src import fly, sim
 from itertools import groupby, zip_longest
 import gzip, csv
 
@@ -24,12 +23,12 @@ def check(flag, msg):
 
 
 def inspect(recs, c, l, i):
-    msg = initial(c, l)
+    msg = fly.initial(c, l)
     check(
-        recs["prompt"] == msg and recs["prompt_sha256"] == sha(msg), "prompt mismatch"
+        recs["prompt"] == msg and recs["prompt_sha256"] == fly.sha(msg), "prompt mismatch"
     )
     check([recs[k] for k in ("case", "level", "repeat")] == [c, l, i], "case mismatch")
-    pilot, rows = audit(recs, c)
+    pilot, rows = fly.audit(recs, c)
     return flight_metrics(recs, c, l, i, msg, pilot, rows)
 
 
@@ -54,7 +53,7 @@ def flight_metrics(recs, c, l, i, msg, pilot, rows):
         info=l,
         repeat=i,
         thread_hash=recs["thread"],
-        prompt_sha256=sha(msg),
+        prompt_sha256=fly.sha(msg),
         words=len(msg.split()),
         wind_e=3 if c in "BD" else 0,
         result=pilot.result,
@@ -65,7 +64,7 @@ def flight_metrics(recs, c, l, i, msg, pilot, rows):
         end_N=s["N"],
         end_H=s["H"],
         end_CAS=s["CAS"],
-        end_track=course(s),
+        end_track=sim.course(s),
         end_bank=s["roll"],
         takeoff_error=(
             abs(s["E"])
@@ -82,7 +81,7 @@ def flight_metrics(recs, c, l, i, msg, pilot, rows):
         event_roll=a["roll"] if a else None,
         event_pitch=a["pitch"] if a else None,
         event_hdg=a["hdg"] if a else None,
-        event_track=a.get("trk", course(a)) if a else None,
+        event_track=a.get("trk", sim.course(a)) if a else None,
         abs_aim_error=abs(a["N"] - 150) if pilot.td else None,
         sink=a["sink"] if pilot.td else None,
         main_contact=bool(a["left"] or a["right"]) if pilot.td else None,

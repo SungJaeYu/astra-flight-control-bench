@@ -7,9 +7,8 @@ import json
 import math
 from pathlib import Path
 from statistics import mean, median, stdev
-from compare import inspect, pair, write
-from fly import key
-from sim import PANEL, RATE
+from analysis.compare import inspect, pair, write
+from src import fly, sim
 
 
 def distribution(values, prefix):
@@ -82,9 +81,9 @@ def overhead(name, rows):
 
 
 def compact_trace(trace, rec):
-    sample = set(range(0, len(trace), RATE // 4)) | {len(trace) - 1}
+    sample = set(range(0, len(trace), sim.RATE // 4)) | {len(trace) - 1}
     if rec["t_event"] is not None:
-        sample.add(round(rec["t_event"] * RATE))
+        sample.add(round(rec["t_event"] * sim.RATE))
     return [
         [i]
         + [
@@ -101,7 +100,7 @@ def main():
     p.add_argument(
         "--traces", action="store_true", help="also write compressed 120 Hz CSV traces"
     )
-    p.add_argument("--out", type=Path, default=Path("results"))
+    p.add_argument("--out", type=Path, default=Path("results/low"))
     args = p.parse_args()
     if not 2 <= args.repeats <= 10:
         p.error("Select between 2 and 10 repeats")
@@ -118,7 +117,7 @@ def main():
     for c, l in itertools.product("ABCD", range(1, 4)):
         cell = []
         for i in range(1, args.repeats + 1):
-            name = key(c, l, i)
+            name = fly.key(c, l, i)
             raw = json.loads(Path("flights", name + ".json").read_text())
             rec, rows, trace = inspect(raw, c, l, i)
             timing, delays = overhead(name, rows)
@@ -147,7 +146,7 @@ def main():
                         info=l,
                         repeat=i,
                         t=a["t"],
-                        **dict(zip(PANEL, a["sensor"])),
+                        **dict(zip(sim.PANEL, a["sensor"])),
                         **dict(zip(["p", "r", "T", "g"], a["u"])),
                         decision_gap_s=(
                             round(delays[j - 1], 4) if j and delays else None

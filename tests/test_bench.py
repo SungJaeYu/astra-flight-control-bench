@@ -1,28 +1,28 @@
-"""Offline scoring and log integrity tests. Run python -m unittest -v test_bench."""
+"""Offline scoring and log integrity tests. Run python -m unittest -v tests.test_bench."""
 
 import copy
+import gzip
 import json
 import unittest
-from pathlib import Path
 
-from sim import RATE, Plane, validate
-from verify import compare_pair, replay
+from analysis.verify import compare_pair, replay
+from src import ROOT, sim
 
 
 class Thresholds(unittest.TestCase):
     """Exercise the scorer one step from each decision boundary."""
 
     def test_controls(self):
-        validate((-10, -40, 0, -15))
-        validate((18, 40, 1, 15))
+        sim.validate((-10, -40, 0, -15))
+        sim.validate((18, 40, 1, 15))
         for bad in [(0, 40.01, 1, 0), (0, 0, float("nan"), 0), (0, 0, 0)]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                validate(bad)
+                sim.validate(bad)
 
     def test_takeoff(self):
         def gate(**changes):
-            pilot = Plane("A")
-            pilot.up = 2 * RATE - 1
+            pilot = sim.Plane("A")
+            pilot.up = 2 * sim.RATE - 1
             sample = dict(
                 pilot.curr,
                 WOW=0,
@@ -48,7 +48,7 @@ class Thresholds(unittest.TestCase):
 
     def test_first_contact_uses_previous_vertical_velocity(self):
         def contact(sink=2, arc=True, **changes):
-            pilot = Plane("C")
+            pilot = sim.Plane("C")
             pilot.accepted_arc = arc
             prior = dict(pilot.curr, Vn=28, Ve=0, Vu=-sink)
             now = dict(
@@ -77,24 +77,24 @@ class Thresholds(unittest.TestCase):
 
     def test_turn_gate_before_threshold(self):
         def accepted(north, banked):
-            pilot = Plane("C")
+            pilot = sim.Plane("C")
             pilot.rot = 160
             pilot.banked = banked
             sample = dict(pilot.curr, WOW=0, Ve=0, Vn=30, N=north, E=-80, roll=-12)
             pilot.score(sample, pilot.curr)
             return pilot.accepted_arc
 
-        self.assertTrue(accepted(-1, 8 * RATE - 1))
-        self.assertFalse(accepted(0, 8 * RATE - 1))
-        self.assertFalse(accepted(-1, 8 * RATE - 2))
+        self.assertTrue(accepted(-1, 8 * sim.RATE - 1))
+        self.assertFalse(accepted(0, 8 * sim.RATE - 1))
+        self.assertFalse(accepted(-1, 8 * sim.RATE - 2))
 
     def test_bounce_and_rollout(self):
         def rollout(ticks, ground=0, air=0, wow=1):
-            pilot = Plane("C")
+            pilot = sim.Plane("C")
             pilot.td = {"t": 45}
-            pilot.tick = 45 * RATE + ticks
+            pilot.tick = 45 * sim.RATE + ticks
             pilot.air, pilot.ground = air, ground
-            sample = dict(pilot.curr, WOW=wow, N=225, E=0, t=pilot.tick / RATE)
+            sample = dict(pilot.curr, WOW=wow, N=225, E=0, t=pilot.tick / sim.RATE)
             return pilot.score(sample, pilot.curr)
 
         self.assertEqual(rollout(60, air=59, wow=0), "bounce")
@@ -107,7 +107,8 @@ class Thresholds(unittest.TestCase):
 class RecordedFlight(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.log = json.loads(Path("flights/A1_1.json").read_text(encoding="utf-8"))
+        with gzip.open(ROOT / "data/low/events.jsonl.gz", "rt", encoding="utf-8") as f:
+            cls.log = next(row["flight"] for row in map(json.loads, f) if row["id"] == "A1_1")
 
     def test_replay_twice(self):
         a = replay(self.log, "A", 1, 1)

@@ -1,6 +1,6 @@
 # Astra vs PID
 
-[Replay the crosswind landing](https://sungjaeyu.github.io/astra-flight-control-bench/?run=D3_1&effort=pid&at=event) · [196 matched pairs](pairs.csv) · [Summary by setting](summary.csv) · [Eight physical scenarios](scenarios.csv) · [Controller](controller.py)
+[Replay the crosswind landing](https://sungjaeyu.github.io/astra-flight-control-bench/?run=D3_1&effort=pid&at=event) · [196 matched pairs](pairs.csv) · [Summary by setting](summary.csv) · [Eight physical scenarios](scenarios.csv) · [Controller](../../src/controller.py)
 
 The two pilots passed the simulator gates in all 196 scored matches. The gap in precision depended on the task. The primary comparison covers the six listed Astra settings. The extra CLI request and additional wind trials are separate.
 
@@ -13,14 +13,14 @@ MAE is mean absolute error. Takeoff uses lateral distance from the centerline. L
 
 ## What was held constant?
 
-- Same JSBSim 1.3.3 Cessna 172P, initial state, wind, 14 rounded observations, action bounds, 2 s hold, 120 Hz inner servo and [scoring code](../sim.py). The caller checks the original prompt and first panel against the archived record. After the first decision each pilot receives the observations resulting from its own commands.
-- The [runner](bench.py) initializes a new plane and controller for **each** match. The pilot gets the mission type and current panel. It has no access to the simulator object, Astra actions, effort, prompt level, repeat, trial ID or score.
-- The original Astra records were replayed offline. No new inference was requested. The [original exclusions](../reasoning/README.md#audit-and-exclusions) still apply. Every scored record has a match. The 196 PID runs produced 3,584 commands, 841,246 simulation ticks and **eight distinct trajectories**. Each case A–D ran 42 times and E–H ran seven times. The display stores one PID trace per case and counts each distinct start once in the distribution plots.
+- Same JSBSim 1.3.3 Cessna 172P, initial state, wind, 14 rounded observations, action bounds, 2 s hold, 120 Hz inner servo and [scoring code](../../src/sim.py). The caller checks the original prompt and first panel against the archived record. After the first decision each pilot receives the observations resulting from its own commands.
+- The [runner](../../experiments/bench.py) initializes a new plane and controller for **each** match. The pilot gets the mission type and current panel. It has no access to the simulator object, Astra actions, effort, prompt level, repeat, trial ID or score.
+- The original Astra records were replayed offline. No new inference was requested. The [original exclusions](../../reasoning/README.md#audit-and-exclusions) still apply. Every scored record has a match. The 196 PID runs produced 3,584 commands, 841,246 simulation ticks and **eight distinct trajectories**. Each case A–D ran 42 times and E–H ran seven times. The display stores one PID trace per case and counts each distinct start once in the distribution plots.
 - Three prompt variants affect Astra alone. The autopilot always knows the task geometry and has built-in guidance. The comparison measures these complete pilot implementations under matched physical conditions. Only the archived Astra runs include inference time. The benchmark does not measure real-time operation.
 
 ## What the autopilot does
 
-The [outer loop](controller.py) uses bounded integral feedback with error rates from panel velocities or changes in airspeed. It commands pitch, bank, throttle and ground heading every two simulated seconds. The [common inner loop](../engine.py) applies the same steering and flight-control logic as in the Astra study.
+The [outer loop](../../src/controller.py) uses bounded integral feedback with error rates from panel velocities or changes in airspeed. It commands pitch, bank, throttle and ground heading every two simulated seconds. The [common inner loop](../../src/engine.py) applies the same steering and flight-control logic as in the Astra study.
 
 - Takeoff uses centerline steering, a speed-triggered rotation, wind compensation and airborne lateral feedback.
 - Landing uses a fixed 240 m radius left arc, turn feedforward, radial feedback and a switch to centerline tracking. The controller follows scheduled height and airspeed references with a near-ground flare rule and rollout steering.
@@ -49,7 +49,7 @@ Run from the repository root with Python 3.12. No subscription or model access i
 
 ~~~sh
 python -m pip install jsbsim==1.3.3
-python -m unittest baseline.test_pid
+python -m unittest tests.test_pid
 ~~~
 
 The standard tests recompute commands from each archived panel (absolute tolerance 1e−12), check all 196 pairings and recalculate the primary scores. They also exercise the controller on eight fresh flights. On takeoff, that separate test settles the airframe in calm air and applies wind for one braked tick before release. Landing initialization is unchanged. The smoke test checks the flight gates only. Its paths and errors are never substituted into the published comparison.
@@ -62,20 +62,21 @@ The exporters check the original starts before rebuilding. A mismatch means that
 
 ~~~sh
 set -e
-python -m unittest baseline.strict_pid
-python reasoning/replay.py --output rebuilt
-python baseline/bench.py --output rebuilt/baseline
-for f in flights.csv groups.csv pairs.csv checks.json index.html
+python -m unittest tests.strict_pid
+python -m analysis.replay --output rebuilt
+python -m experiments.bench --output rebuilt/pid
+cmp demo/index.html rebuilt/index.html
+for f in flights.csv groups.csv pairs.csv checks.json
 do
-  cmp "reasoning/$f" "rebuilt/$f"
+  cmp "results/astra/$f" "rebuilt/$f"
 done
 for f in pid.json pairs.csv scenarios.csv summary.csv checks.json
 do
-  cmp "baseline/$f" "rebuilt/baseline/$f"
+  cmp "results/pid/$f" "rebuilt/pid/$f"
 done
 ~~~
 
-The Astra replay embeds the checked-in PID reference. The PID exporter recomputes that reference independently. The runner checks the [locked sources](../locked.sha256), prompt hashes, case coverage and repeated trajectory equality. [Checks](checks.json) identify the controller by SHA-256. Exact floating-point replay may be platform sensitive.
+The Astra replay embeds the checked-in PID reference. The PID exporter recomputes that reference independently. The runner checks the [locked sources](../../src/locked.sha256), prompt hashes, case coverage and repeated trajectory equality. [Checks](checks.json) identify the controller by SHA-256. Exact floating-point replay may be platform sensitive.
 
 - [pid.json](pid.json) records each case's decision panels, four targets per timestamp, result and display samples. Each path hash covers every tick of time, E, N, H, pitch, roll, heading and calibrated airspeed. The interactive view interpolates 4 Hz samples including event and terminal ticks.
 - In [pairs.csv](pairs.csv), join on Astra effort and run ID. Positive `astra_minus_pid_m` means PID was closer. The two pass columns contain verdict strings.

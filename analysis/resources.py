@@ -42,7 +42,7 @@ def describe(flights, actions, cases):
 
 
 def main():
-    folder = Path("results")
+    folder = Path("results/low")
 
     def load(name):
         with (folder / name).open(newline="", encoding="utf-8-sig") as f:

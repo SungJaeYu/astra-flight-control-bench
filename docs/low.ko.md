@@ -4,11 +4,11 @@
 
 기본 4개 시나리오와 프롬프트 3종을 조합해 각 조건을 10회 반복했다. 후속 비교에는 조건별 1·2회차 24편이 포함된다. 아래 명령은 저장소 루트에서 실행한다.
 
-[기존 영상](../media/Astra-Flight-Control.mp4) · [기존 PDF](../media/Astra-Flight-Control.pdf) · [Low 리플레이](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/index.html) · [기존 자료](../results)
+[기존 영상](../demo/low/Astra-Flight-Control.mp4) · [기존 PDF](../demo/low/Astra-Flight-Control.pdf) · [Low 리플레이](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/demo/low/index.html) · [기존 자료](../results/low)
 
 **계기값만 보고 180° 선회한 뒤 횡풍 속에서 착륙할 수 있을까?** JSBSim에서 GPT-6.3 Astra의 추론 수준을 Low로 고정하고 시험했다. 횡풍 착륙은 **30/30회** 통과했다. 전체 120편을 같은 조건끼리 비교했을 때 처음부터 끝까지 수치 명령이 일치한 경우는 **540쌍 중 0쌍**이었다.
 
-[![횡풍에서 180도 선회한 뒤 접지하는 D3_1 비행 재생](../media/approach.gif)](../media/Astra-Flight-Control.mp4)
+[![횡풍에서 180도 선회한 뒤 접지하는 D3_1 비행 재생](../demo/low/approach.gif)](../demo/low/Astra-Flight-Control.mp4)
 
 *P3 횡풍 착륙 첫 회차 D3_1의 배속 재생이다. 전체 영상에는 P3 횡풍 이륙 첫 회차 B3_1과 전체 결과 분포도 담았다. 비행이 끝난 뒤 기록을 바탕으로 시각화했다.*
 
@@ -27,7 +27,7 @@
 
 - 두 바람 조건을 합친 착륙 오차는 P1, P2, P3 순으로 **20.71 / 8.85 / 9.68 m**였다. 접지 시 중심선과의 좌우 거리는 전체 평균 0.13 m였다.
 - 이륙 시 중심선 편차는 세 프롬프트를 합쳐 무풍 **1.08 m**, 횡풍 **4.39 m**였다.
-- P2에 조종 요령을 추가한 P3의 착륙 오차 변화는 무풍 **+1.47 m [-5.90, +9.10]**, 횡풍 **+0.20 m [-5.14, +5.69]**다. 대괄호는 비행 단위로 다시 표집한 95% 추정 구간이다. 음수는 P3에서 오차가 줄었다는 뜻이다. 조건당 10회여서 순위를 확정하기 어렵다. [전체 차이 표](../results/contrasts.csv)
+- P2에 조종 요령을 추가한 P3의 착륙 오차 변화는 무풍 **+1.47 m [-5.90, +9.10]**, 횡풍 **+0.20 m [-5.14, +5.69]**다. 대괄호는 비행 단위로 다시 표집한 95% 추정 구간이다. 음수는 P3에서 오차가 줄었다는 뜻이다. 조건당 10회여서 순위를 확정하기 어렵다. [전체 차이 표](../results/low/contrasts.csv)
 
 ## 조건별 분산과 반복 일치
 
@@ -63,19 +63,19 @@ A부터 D까지는 첫 표의 네 행과 같은 순서다. 뒤 숫자는 프롬�
 
 비행마다 빈 CLI 세션을 열고 첫 계기값 14개를 포함한 사용자 프롬프트 하나로 시작했다. 같은 비행 안에서는 그동안의 센서값과 명령을 유지했다. Astra가 모의 시간 2초마다 목표 피치와 뱅크, 스로틀, 지상 기수각을 지정했고 고정 제어기가 120 Hz로 조종면을 움직였다. 모델 응답을 기다리는 동안 시뮬레이션은 정지했다. 착륙은 좌선회, 주륜 접지 조건, 최소 5초의 활주까지 확인했다.
 
-독립 검증 코드로 명령 2,247개와 시뮬레이션 524,353틱을 재생했다. 비행당 실제 소요시간의 중앙값은 85.2초다. 도구 시각을 기록한 96편에서 센서 응답부터 다음 명령 요청까지의 시간은 중앙값 3.04초였다. 측정한 1,703개 구간 모두 모의 조종 주기인 2초를 넘었다. 여기에는 통신과 서비스 지연이 포함된다. [시간과 사용량](../results/resources.csv)
+독립 검증 코드로 명령 2,247개와 시뮬레이션 524,353틱을 재생했다. 비행당 실제 소요시간의 중앙값은 85.2초다. 도구 시각을 기록한 96편에서 센서 응답부터 다음 명령 요청까지의 시간은 중앙값 3.04초였다. 측정한 1,703개 구간 모두 모의 조종 주기인 2초를 넘었다. 여기에는 통신과 서비스 지연이 포함된다. [시간과 사용량](../results/low/resources.csv)
 
 기종 한 개, 고정 초기 상태 네 개, 일정한 바람과 이상화한 센서값에서 Low만 시험했다. 프롬프트의 내용과 길이를 같이 바꿨다. 기본 CLI 지침과 도구 설명은 남는다. 채점 전에 프로세스가 중단된 4건은 따로 보존하고 새 세션으로 시작했다. 완료된 비행은 점수와 관계없이 전부 포함했다. 이 결과로 실제 비행이나 실시간 제어 성능을 판단할 수 없다.
 
 ## 직접 보기
 
-[index.html](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/index.html)을 저장해 최신 브라우저에서 열면 두 비행의 궤적과 14개 계기값, 조종 명령을 비교할 수 있다. [전체 프로젝트](https://github.com/SungJaeYu/astra-flight-control-bench/archive/refs/heads/main.zip)를 풀고 아래 순서로 실행하면 모델을 다시 호출하지 않고 결과를 검증할 수 있다.
+[index.html](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/demo/low/index.html)을 저장해 최신 브라우저에서 열면 두 비행의 궤적과 14개 계기값, 조종 명령을 비교할 수 있다. [전체 프로젝트](https://github.com/SungJaeYu/astra-flight-control-bench/archive/refs/heads/main.zip)를 풀고 아래 순서로 실행하면 모델을 다시 호출하지 않고 결과를 검증할 수 있다.
 
 ~~~sh
 python -m pip install jsbsim==1.3.3
-python unpack.py
-python -m unittest -v test_bench test_statistics
-python verify.py --results-csv results/flights.csv
+python -m analysis.unpack
+python -m unittest -v tests.test_bench tests.test_statistics
+python -m analysis.verify --results-csv results/low/flights.csv
 ~~~
 
-[실험 방법](../PROTOCOL.md) · [열 설명](../results/README.md) · [영상 및 PDF 생성](../tools/README.md) · 2026년 12월 17일
+[실험 방법](PROTOCOL.md) · [열 설명](../results/low/README.md) · [영상 및 PDF 생성](../tools/README.md) · 2026년 12월 17일

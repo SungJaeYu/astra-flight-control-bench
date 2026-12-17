@@ -2,7 +2,7 @@
 
 import json, subprocess, time, random, hashlib, sys, threading
 from pathlib import Path
-import fly
+from src import fly
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 original_run = subprocess.run
@@ -95,9 +95,9 @@ def design():
 
 
 def main():
-    for line in Path("locked.sha256").read_text().splitlines():
+    for line in (fly.HERE / "locked.sha256").read_text().splitlines():
         h, f = line.split()
-        assert hashlib.sha256(Path(f).read_bytes()).hexdigest() == h
+        assert hashlib.sha256((fly.HERE / f).read_bytes()).hexdigest() == h
     assert (
         subprocess.check_output(["codex", "--version"], text=True)
         == Path("flights/CLI_VERSION").read_text()

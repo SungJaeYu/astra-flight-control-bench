@@ -3,11 +3,9 @@
 import argparse
 import gzip, hashlib, json
 from pathlib import Path
-import run
-import fly
-from verify import require
-
-HERE = Path(__file__).resolve().parent
+from analysis.verify import require
+from experiments import run
+from src import fly
 
 
 def pack_record(e, raw, timing):

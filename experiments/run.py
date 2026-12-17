@@ -4,9 +4,9 @@ import argparse
 import hashlib, json, random, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-import winds
-import campaign, fly, sim
-from campaign import local
+from experiments import campaign
+from experiments.campaign import local
+from src import fly, sim, winds
 
 EFFORTS = "low medium high xhigh max ultra persistent".split()
 

@@ -5,7 +5,6 @@ import json
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent if (HERE.parent / "sim.py").exists() else HERE))
 import engine, sim
 
 EXTRA = {"E": (False, -3), "F": (True, -3), "G": (False, 6), "H": (True, 6)}
@@ -44,7 +43,7 @@ def release_start(land, wind):
 
 def check_starts(cases):
     """Reject an incompatible comparison before launching any model process."""
-    reference = json.loads((HERE.parent / "baseline/pid.json").read_text())
+    reference = json.loads((HERE.parent / "results/pid/pid.json").read_text())
     issues = []
     for case in sorted(set(cases)):
         v = sim.Plane(case)
