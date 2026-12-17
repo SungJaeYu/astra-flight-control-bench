@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import unittest
+from unittest import mock
 from statistics import mean
 from baseline import bench
 from baseline.controller import Pilot, PID
@@ -25,37 +26,45 @@ class TestReference(unittest.TestCase):
         self.assertEqual(loop.update(4, -1), 10)
         self.assertEqual(loop.update(-6, 1), -14)
 
-    def test_panel_only_determinism_and_replay(self):
+    def test_commands_on_archived_panels(self):
         self.assertEqual(set(self.pid), set("ABCDEFGH"))
-        for c, f in self.pid.items():
-            with self.subTest(case=c):
-                v = bench.sim.Plane(c)
-                pilot = Pilot(v.land)
-                self.assertEqual(len(f["actions"]), len(f["observations"]))
-                for i, (a, panel) in enumerate(zip(f["actions"], f["observations"])):
-                    self.assertFalse(v.result)
-                    self.assertEqual(v.tick, 240 * i)
-                    self.assertEqual(a[0], 2 * i)
-                    self.assertEqual(len(panel), 14)
-                    self.assertEqual(panel, v.panel())
-                    self.assertEqual(
-                        bench.fly.parse(pilot.command(tuple(panel))), a[1:]
-                    )
-                    v.apply(a[1:])
-                self.assertEqual(v.result, f["result"])
-                self.assertEqual(v.tick, f["ticks"])
-                self.assertEqual(
-                    bench.digest(
-                        [[s[k] for k in bench.replay.FIELDS] for s in v.trace]
-                    ),
-                    f["path_sha256"],
-                )
-                if v.land:
-                    self.assertTrue(v.accepted_arc)
-                    self.assertEqual(v.td["sink"], f["sink"])
-                    self.assertEqual(abs(v.td["N"] - 150), bench.error(f))
-                else:
-                    self.assertEqual(abs(v.curr["E"]), bench.error(f))
+        for case, f in self.pid.items():
+            pilot = Pilot(bench.sim.CASES[case][0])
+            pairs = zip(f["actions"], f["observations"], strict=True)
+            self.assertEqual(len(f["actions"]), (f["ticks"] + 239) // 240)
+            for i, (action, panel) in enumerate(pairs):
+                self.assertEqual(action[0], 2 * i)
+                self.assertEqual(len(panel), 14)
+                cmd = bench.fly.parse(pilot.command(tuple(panel)))
+                for actual, recorded in zip(cmd, action[1:], strict=True):
+                    self.assertAlmostEqual(actual, recorded, delta=1e-12)
+
+    def test_fresh_flights(self):
+        # The smoke run uses its own starts and never rewrites the archive.
+        with mock.patch.object(bench.sim, "start", bench.winds.release_start):
+            for case in "ABCDEFGH":
+                with self.subTest(case=case):
+                    v = bench.sim.Plane(case)
+                    pilot = Pilot(v.land)
+                    self.assertFalse(v.curr["strike"])
+                    self.assertEqual(v.panel()[12], bench.sim.CASES[case][1])
+                    while not v.result:
+                        self.assertEqual(v.tick % 240, 0)
+                        bench.fly.advance(v, bench.fly.parse(pilot.command(v.panel())))
+                    self.assertEqual(v.result, "pass")
+
+    def test_primary_comparison(self):
+        rows = [r for r in table("pairs.csv")
+                if r["case"] in "ABCD" and r["astra_effort"] != "persistent"]
+        self.assertEqual(len(rows), 144)
+        self.assertEqual(len({r["pid_path_sha256"] for r in rows}), 4)
+        for task, a, b, closer in [("takeoff", 2.61, 2.98, 52), ("landing", 10.42, 2.14, 11)]:
+            group = [r for r in rows if r["task"] == task]
+            self.assertEqual(len(group), 72)
+            self.assertTrue(all(r["astra_pass"] == r["pid_pass"] == "pass" for r in group))
+            for pilot, expected in [("astra", a), ("pid", b)]:
+                self.assertEqual(round(mean(float(r[pilot + "_error_m"]) for r in group), 2), expected)
+            self.assertEqual(sum(float(r["astra_minus_pid_m"]) < 0 for r in group), closer)
 
     def test_prompt_mismatch_rejected(self):
         with self.assertRaisesRegex(ValueError, "prompt mismatch"):
@@ -71,7 +80,12 @@ class TestReference(unittest.TestCase):
                 (a["effort"], a["id"], a["error_m"], a["result"]),
                 (b["astra_effort"], b["astra_id"], b["astra_error_m"], b["astra_pass"]),
             )
+            self.assertEqual(a["case"], b["case"])
             f = self.pid[a["case"]]
+            self.assertEqual(f["result"], b["pid_pass"])
+            self.assertAlmostEqual(
+                float(b["astra_minus_pid_m"]), float(a["error_m"]) - bench.error(f)
+            )
             self.assertEqual(float(b["pid_error_m"]), bench.error(f))
             self.assertEqual(b["pid_path_sha256"], f["path_sha256"])
         for s in table("summary.csv"):

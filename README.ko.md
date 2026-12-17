@@ -2,14 +2,20 @@
 
 [**웹에서 비행 비교하기**](https://sungjaeyu.github.io/astra-flight-control-bench/?lang=ko) · [**영어 해설 영상 · 1분 20초**](https://sungjaeyu.github.io/astra-flight-control-bench/demo.mp4) · [영문 자막](reasoning/Flight-Control-EN.srt) · [기존 35초 영상](reasoning/Astra-Reasoning.mp4) · [결과 PDF](https://sungjaeyu.github.io/astra-flight-control-bench/results.pdf) · [English](README.md)
 
-**기본 시험에서 이륙 편차는 Astra가, 착륙 오차는 PID 자동조종기가 더 작았다.** 두 조종기 모두 채점을 마친 144회씩을 통과했다. JSBSim 세스나 172P의 초기 상태, 계기값 14개, 조종 명령과 채점 기준을 맞췄다.
+**모의 착륙에서 목표 지점과의 평균 오차는 PID 자동조종기가 2.14m, Astra가 10.42m였다.** 이륙 때는 Astra가 활주로 중심선에 평균 0.37m 더 가까웠다.
+
+이륙과 착륙은 각각 다른 초기 상태에서 시작했다. 두 조종기 모두 계기값 14개를 읽고 모의 시간 2초마다 목표를 정했다. 그 사이에는 공통 제어기가 초당 120번 세스나 172P의 자세와 지상 방향을 제어했다. JSBSim은 답이 올 때까지 기다렸다.
 
 | 기본 시험 평균 절대 오차 | Astra 6개 설정 | PID | 오차가 더 작았던 횟수 |
 |---|---:|---:|---|
-| 이륙 시 지상고 50ft | **2.61m** | 2.98m | Astra 52/72 |
-| 180° 좌선회 후 접지 | 10.42m | **2.14m** | PID 61/72 |
+| 이륙 · 지상고 50ft에서 좌우 편차 | **2.61m** | 2.98m | Astra 52/72 |
+| 착륙 · 180° 좌선회 후 활주로 길이 방향 오차 | 10.42m | **2.14m** | PID 61/72 |
 
-[PID 자동조종기](baseline/README.md)는 미리 정한 경로와 피드백 제어를 사용하며 무풍 이륙·착륙으로 조정했다. 196회 모두 새로 초기화했지만 서로 다른 궤적은 8개다. 프롬프트 변경은 Astra에만 적용된다. [추가 횡풍 시험](baseline/README.md#errors-by-wind)에서는 이륙과 착륙 모두 PID의 평균 오차가 더 작았다.
+**착륙 오차가 8.28m나 차이 나는데 왜 둘 다 통과했을까?** 다른 요건을 충족하면 활주로 시작점에서 350m 이내에 접지해도 통과한다. 정밀도는 목표인 150m 지점보다 얼마나 짧게 또는 길게 내렸는지로 측정했다. 좌우 편차는 이 수치에 포함하지 않았다.
+
+**기본 비교 144쌍**은 초기 조건 4개(이륙·착륙 × 무풍·횡풍)에 Astra 설정 6개, 프롬프트 3종, 반복 2회를 조합한 결과다. PID는 매번 초기화했고 같은 조건에서는 같은 궤적이 나왔다. 서로 다른 기본 궤적은 4개로 각각 36번씩 비교했다. 두 조종기 모두 채점이 끝난 144편을 통과했다. 전체 실험에서 채점 전에 중단된 53건과 시간 초과 1건은 [별도 집계](reasoning/README.md#audit-and-exclusions)했다.
+
+[PID 자동조종기](baseline/README.md)는 미리 정한 경로와 피드백 제어를 사용하며 무풍 이륙·착륙으로 조정했다. 추가 횡풍 조건까지 합치면 PID의 서로 다른 궤적은 8개다. 프롬프트 변경은 Astra에만 적용된다. [추가 횡풍 시험](baseline/README.md#errors-by-wind)에서는 이륙과 착륙 모두 PID의 평균 오차가 더 작았다.
 
 [![횡풍 속 이륙과 착륙을 추론 설정별로 비교하는 리플레이 열기](reasoning/Astra-Reasoning-Cover.png)](https://sungjaeyu.github.io/astra-flight-control-bench/?lang=ko)
 
@@ -45,17 +51,17 @@ Astra의 각 비행은 새 CLI 세션에서 [프롬프트 하나](protocol.py)�
 
 기존 Astra 기록과 같은 조건으로 PID를 다시 실행해 **196쌍을 비교**했다. [PID 결과](baseline/summary.csv) · [비행별 비교](baseline/pairs.csv)
 
-기본 화면의 168편은 위 144편과 서버 적용 수준을 확인할 수 없는 `persistent` 요청 24편을 합친 수치다. 추가 횡풍 시험 28편에서는 풍향을 뒤집거나 풍속을 두 배로 높여 조건당 1회씩 실행했다. 전체 196편 중 24편은 기존 Low 실험과 겹친다. 채점 전 중단 53건과 시간 초과 1건은 따로 집계했다. 채점 직후 CLI가 종료된 1편은 재생 검증을 거쳐 점수를 유지했다.
+기본 화면의 168편은 위 144편과 서버 적용 수준을 확인할 수 없는 `persistent` 요청 24편을 합친 수치다. 추가 횡풍 시험 28편에서는 풍향을 뒤집거나 풍속을 두 배로 높여 조건당 1회씩 실행했다. 전체 196편 중 24편은 기존 Low 실험과 겹친다. 채점 직후 CLI가 종료된 1편은 재생 검증을 거쳐 점수를 유지했다.
 
-Python 3.12에서 저장소 루트를 기준으로 실행한다. 모델을 호출하지 않고 저장된 조종 명령으로 비행을 재현한다.
+Python 3.12에서 저장소 루트를 기준으로 실행한다. 모델을 호출하지 않고 저장된 프롬프트, 명령 시각, PID 출력과 비교표를 대조한다. 별도 동작 시험에서는 이륙 직전에 바람을 적용해 8개 조건에서 PID를 새로 실행한다.
 
 ~~~sh
 python -m pip install jsbsim==1.3.3
 python -m unittest discover -s reasoning -p 'test_matrix.py'
 python -m unittest baseline.test_pid
-python reasoning/replay.py --output rebuilt
-python baseline/bench.py --output rebuilt/baseline
 ~~~
+
+**기존 비행의 완전 재현 여부는 실행 환경에 따라 달라진다.** Apple Silicon Mac에서 JSBSim 1.3.3으로 확인했을 때 B와 E의 첫 계기값이 기존 기록과 달랐고, G에서는 첫 명령 전에 기체 구조물이 지면에 닿았다. [원본 재현 검사](baseline/README.md#exact-replay)는 기존 초기화 방식과 매 시점의 값 비교를 그대로 유지한다. 별도 동작 시험 결과는 공개 점수에서 제외했다.
 
 [재현 절차](reasoning/README.md#offline-verification) · [새 비행 실행](reasoning/README.md#run-a-new-campaign) · [프로젝트 구조](docs/guide.md)
 

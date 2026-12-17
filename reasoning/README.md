@@ -1,10 +1,10 @@
 # Reasoning, briefing and wind
 
-[Interactive replay](https://sungjaeyu.github.io/astra-flight-control-bench/) · [Overview](../README.md) · [한국어 요약](../README.ko.md) · [Film](Astra-Reasoning.mp4) · [PDF](Astra-Reasoning.pdf) · [Download replay](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/reasoning/index.html) · [Flight data](flights.csv) · [Grouped data](groups.csv) · [Repeat pairs](pairs.csv)
+[Interactive replay](https://sungjaeyu.github.io/astra-flight-control-bench/) · [Overview](../README.md) · [한국어 요약](../README.ko.md) · [Narrated demo · 1:20](Flight-Control-EN.mp4) · [English subtitles](Flight-Control-EN.srt) · [Original 35-second film](Astra-Reasoning.mp4) · [PDF](Astra-Reasoning.pdf) · [Download replay](https://raw.githubusercontent.com/SungJaeYu/astra-flight-control-bench/main/reasoning/index.html) · [Flight data](flights.csv) · [Grouped data](groups.csv) · [Repeat pairs](pairs.csv)
 
 Astra chose pitch, bank, throttle and ground heading targets from a panel of 14 numbers in a simulated Cessna 172P. The landing task required a left course reversal, a main-wheel touchdown within the scoring envelope, and at least five seconds of rollout. The pilot received no images. All graphics use data recorded after the corresponding decision.
 
-The **six catalog settings** passed **144/144** core trials. **Persistent** was a supplementary CLI request and passed **24/24**. There were 28 further flights with different winds. In total, **196/196** flights passed. These ratios use recorded flights with a terminal score.
+The **six catalog settings** passed **144/144** core trials. **Persistent** was a supplementary CLI request and passed **24/24**. There were 28 further flights with different winds. In total, **196/196** flights passed. These ratios use recorded flights with a terminal score. The [53 interruptions and one timeout](#audit-and-exclusions) are outside these denominators. The 144 core flights share four physical starts.
 
 ## PID comparison
 
@@ -143,14 +143,23 @@ From the repository root with Python 3.12, after installing the pinned simulatio
 ~~~sh
 python -m pip install jsbsim==1.3.3
 python -m unittest discover -s reasoning -p 'test_matrix.py'
+python -m unittest baseline.test_pid
+~~~
+
+These tests check the archived prompts, 3,664 command times and terminal instrument replies, PID decisions and paired summaries. Independent flight tests apply takeoff wind immediately before brake release. Those runs are separate from the published comparison.
+
+To reconstruct every simulator tick, read the [platform caveat and strict checks](../baseline/README.md#exact-replay) first. These commands use the original wind initialization. A differing start stops the export.
+
+~~~sh
+python -m unittest baseline.strict_pid
 python reasoning/replay.py --output rebuilt
 ~~~
 
 - [Archived new flights](data/events.jsonl.gz) contain one JSON object per new flight with the requested effort, ID, original structured CLI events, per-flight checksum and client timing. [The original Low archive](../data/events.jsonl.gz) supplies the remaining 24. [Interrupted processes](data/interrupted.jsonl.gz) have no score. The archives exclude personal context, credentials, full thread IDs and hidden reasoning.
 - `flights.csv` contains one row per scored flight. Use the pair of `effort` and `id` as its key. `info` is the prompt number. `wind_e` is in m/s. `t_event` is liftoff or first contact. Takeoff error is measured at the climb gate, not liftoff. [Additional fields](../results/README.md).
 - `groups.csv` gives summaries at multiple aggregation levels. Select one combination of block, task, wind and prompt before comparing rows. `all` is a subtotal. Do not sum subtotals with their components. `pairs.csv` compares the original two attempts in each matched core condition.
-- `replay.json` is a generated intermediate file. The self-contained [index.html](index.html) embeds this data. Download the HTML and open it locally to compare the seven Astra trajectories and PID on one clock. The display uses 4 Hz samples plus event and final ticks. The film illustrates the first P3 crosswind takeoff and landing for six listed settings and the corresponding PID reference. The plane and scenery are illustrations drawn from recorded poses.
-- To regenerate media, install [the optional dependencies](../tools/requirements.txt), FFmpeg with libx264 and [the fonts](../tools/README.md). The renderer uses one video stream without audio.
+- `replay.json` is a generated intermediate file. The self-contained [index.html](index.html) embeds this data. Download the HTML and open it locally to compare the seven Astra trajectories and PID on one clock. The display uses 4 Hz samples plus event and final ticks. The original 35-second clip illustrates the first P3 crosswind takeoff and landing for six listed settings and the corresponding PID reference. The plane and scenery are illustrations drawn from recorded poses.
+- To regenerate media, install [the optional dependencies](../tools/requirements.txt), FFmpeg with libx264 and [the fonts](../tools/README.md). The renderer produces the original silent clip. The narrated demo is a separate edit with English subtitles. Keep the two releases separate.
 
 ~~~sh
 python reasoning/report_compare.py --input rebuilt/replay.json --out rebuilt
@@ -159,7 +168,7 @@ python reasoning/render_compare.py --input rebuilt/replay.json --output rebuilt/
 
 ## Run a new campaign
 
-These commands use a logged-in Codex CLI subscription. Check that the [recorded client](data/CLI_VERSION), model and settings are available first. Use a new output directory. The default requests 196 new flights, including Low. For a catalog-only run, pass `--levels low medium high xhigh max ultra`. The archive and comparison builder below expect the full seven-request matrix.
+The runner checks pending starts against the archived PID panels before requesting a model flight. A structure strike or panel mismatch stops collection before any flight is submitted. These commands use a logged-in Codex CLI subscription. Check that the [recorded client](data/CLI_VERSION), model and settings are available first. Use a new output directory. The default requests 196 new flights, including Low. For a catalog-only run, pass `--levels low medium high xhigh max ultra`. The archive and comparison builder below expect the full seven-request matrix.
 
 ~~~sh
 python -m pip install -r requirements.txt

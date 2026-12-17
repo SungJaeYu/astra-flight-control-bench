@@ -66,6 +66,7 @@ def error(r):
 def export(out):
     run.check_source()
     winds.enable()
+    winds.check_starts(sim.CASES)
     records = replay.load(ROOT / "reasoning/data", True)
     with (ROOT / "reasoning/flights.csv").open(encoding="utf-8-sig") as f:
         original = list(csv.DictReader(f))

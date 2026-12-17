@@ -330,6 +330,7 @@ def main():
     args = parser.parse_args()
     run.check_source()
     winds.enable()
+    winds.check_starts(sim.CASES)
     records = load(args.source, not args.fresh_low)
     export(records, args.output, interrupted(args.source, records))
 

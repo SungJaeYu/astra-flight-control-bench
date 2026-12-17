@@ -164,6 +164,7 @@ def collect(
         and not (out / row[0] / "flights" / (fly.key(*row[1:]) + ".json")).exists()
     ]
     try:
+        winds.check_starts(row[1] for row in todo)
         with ThreadPoolExecutor(max_workers=workers) as pool:
             print("verified", sum(pool.map(job, todo)), "out of", len(todo))
     finally:

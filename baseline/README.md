@@ -50,6 +50,19 @@ Run from the repository root with Python 3.12. No subscription or model access i
 ~~~sh
 python -m pip install jsbsim==1.3.3
 python -m unittest baseline.test_pid
+~~~
+
+The standard tests recompute commands from each archived panel (absolute tolerance 1e−12), check all 196 pairings and recalculate the primary scores. They also exercise the controller on eight fresh flights. On takeoff, that separate test settles the airframe in calm air and applies wind for one braked tick before release. Landing initialization is unchanged. The smoke test checks the flight gates only. Its paths and errors are never substituted into the published comparison.
+
+### Exact replay
+
+The original experiment applied wind throughout the 500 braked ticks. The strict test below retains that procedure, exact command equality and full trajectory hashes. On one macOS arm64 setup with Python 3.12 and JSBSim 1.3.3, none of the eight cases reproduced bit for bit. B and E diverged in the first panel. G (+6 m/s takeoff) already had a structure contact before the first command. Small differences in other cases can also change a full trajectory hash.
+
+The exporters check the original starts before rebuilding. A mismatch means that this local run cannot verify the archived simulation. Keep the reference data intact and report the environment and failing cases. For a compatible environment, run the following from the project root.
+
+~~~sh
+set -e
+python -m unittest baseline.strict_pid
 python reasoning/replay.py --output rebuilt
 python baseline/bench.py --output rebuilt/baseline
 for f in flights.csv groups.csv pairs.csv checks.json index.html
@@ -62,7 +75,7 @@ do
 done
 ~~~
 
-The Astra replay embeds the checked-in PID reference. The second command that runs a simulator recomputes that reference independently. The runner checks the [locked sources](../locked.sha256), prompt hashes, case coverage and repeated trajectory equality. [Checks](checks.json) identify the controller by SHA-256. Exact floating-point replay may be platform sensitive.
+The Astra replay embeds the checked-in PID reference. The PID exporter recomputes that reference independently. The runner checks the [locked sources](../locked.sha256), prompt hashes, case coverage and repeated trajectory equality. [Checks](checks.json) identify the controller by SHA-256. Exact floating-point replay may be platform sensitive.
 
 - [pid.json](pid.json) records each case's decision panels, four targets per timestamp, result and display samples. Each path hash covers every tick of time, E, N, H, pitch, roll, heading and calibrated airspeed. The interactive view interpolates 4 Hz samples including event and terminal ticks.
 - In [pairs.csv](pairs.csv), join on Astra effort and run ID. Positive `astra_minus_pid_m` means PID was closer. The two pass columns contain verdict strings.

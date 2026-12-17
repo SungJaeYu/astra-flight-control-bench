@@ -1,6 +1,7 @@
 """Unit tests for the comparison extension. All tests run offline."""
 
 from pathlib import Path
+import csv
 import copy
 import gzip
 import json
@@ -45,13 +46,60 @@ class MatrixTests(unittest.TestCase):
 
     def test_frozen_prompts(self):
         run.check_source()
-        for row in self.low:
+        pid = json.loads((replay.HERE.parent / "baseline/pid.json").read_text())
+        records = replay.load(replay.HERE / "data", True)
+        self.assertEqual(len(records), 196)
+        for row in [*self.low, *records.values()]:
             d = row["flight"]
-            self.assertEqual(fly.initial(d["case"], d["level"]), d["prompt"])
-        self.assertEqual(
-            len({fly.initial(c, p) for _, c, p, _ in run.design(["low"])}), 16
-        )
+            panel = pid[d["case"]]["observations"][0]
+            msg = fly.prompt(d["case"], d["level"], panel, fly.TOOL)
+            self.assertEqual(msg, d["prompt"])
+            self.assertEqual(fly.sha(msg), d["prompt_sha256"])
+        self.assertEqual(len({r["flight"]["prompt"] for r in records.values()}), 16)
 
+    def test_recorded_decisions(self):
+        records = replay.load(replay.HERE / "data", True)
+        with (replay.HERE / "flights.csv").open(encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 196)
+        self.assertEqual(len({r["thread_hash"] for r in rows}), 196)
+        total = 0
+        for r in rows:
+            key = (r["effort"], r["case"], int(r["info"]), int(r["repeat"]))
+            raw = records.pop(key)["flight"]
+            self.assertEqual(raw["thread"], r["thread_hash"])
+            self.assertEqual(raw["prompt_sha256"], r["prompt_sha256"])
+            markers = [e for e in raw["items"] if e in (["error"], ["reasoning"])]
+            self.assertEqual(len(markers), int(r["cli_markers"]))
+            commands = [e for e in raw["items"] if e[0] != "msg" and e not in markers]
+            self.assertEqual(len(commands), int(r["commands"]))
+            for i, event in enumerate(commands):
+                self.assertEqual(event[:3], ["mcp", "instrument", "observe"])
+                self.assertEqual(event[4:6], ["completed", "None"])
+                args = event[3]
+                self.assertEqual(args["t"], 2 * i)
+                sim.validate([args[k] for k in ("p", "r", "T", "g")])
+                reply = event[6][0]["text"]
+                if i + 1 == len(commands):
+                    self.assertEqual(reply, "DONE")
+                else:
+                    self.assertTrue(reply.startswith(f"t={2 * (i + 1)} "))
+                total += 1
+        self.assertFalse(records)
+        self.assertEqual(total, 3664)
+
+    def test_incompatible_starts_rejected(self):
+        with mock.patch.object(sim, "Plane") as plane:
+            v = plane.return_value
+            v.curr = {"strike": 1}
+            with self.assertRaisesRegex(ValueError, "G: structure contact"):
+                winds.check_starts(["G"])
+            v.curr = {"strike": 0}
+            v.panel.return_value = [0] * 14
+            with self.assertRaisesRegex(ValueError, "B: initial panel"):
+                winds.check_starts(["B"])
+
+    @mock.patch.object(sim, "start", winds.release_start)
     def test_signs_and_initial_states(self):
         for c, (land, w) in sim.CASES.items():
             v = sim.Plane(c)
@@ -117,7 +165,9 @@ class MatrixTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / "auth.json").touch()
-            with mock.patch.dict("os.environ", {"CODEX_HOME": td}), mock.patch.object(
+            with mock.patch.object(Path, "home", return_value=root), mock.patch.object(
+                winds, "check_starts"
+            ), mock.patch.dict("os.environ", {"CODEX_HOME": td}), mock.patch.object(
                 run.subprocess, "check_output", return_value="cli"
             ), mock.patch.object(
                 run.campaign, "monitor", side_effect=intercept

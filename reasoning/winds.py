@@ -1,6 +1,7 @@
 """Additional fixed east/west crosswinds, using the original servo and judge."""
 
 from pathlib import Path
+import json
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -22,6 +23,37 @@ def signed_start(land, wind):
     x.run_ic()
     x["atmosphere/wind-east-fps"] = wind / 0.3048
     return x
+
+
+def release_start(land, wind):
+    """Independent smoke test only. Apply takeoff wind at release."""
+    if land:
+        return signed_start(land, wind)
+    x = engine.start(False, 0)
+    brakes = ["fcs/left-brake-cmd-norm", "fcs/right-brake-cmd-norm"]
+    for key in brakes:
+        x[key] = 1
+    x["atmosphere/wind-east-fps"] = wind / 0.3048
+    # One held tick updates airspeed before the first panel is sampled.
+    if not x.run():
+        raise RuntimeError("JSBSim stopped before brake release")
+    for key in brakes:
+        x[key] = 0
+    return x
+
+
+def check_starts(cases):
+    """Reject an incompatible comparison before launching any model process."""
+    reference = json.loads((HERE.parent / "baseline/pid.json").read_text())
+    issues = []
+    for case in sorted(set(cases)):
+        v = sim.Plane(case)
+        if v.curr["strike"]:
+            issues.append(f"{case}: structure contact before first command")
+        elif v.panel() != reference[case]["observations"][0]:
+            issues.append(f"{case}: initial panel differs from archived PID")
+    if issues:
+        raise ValueError("Incompatible JSBSim start. " + ". ".join(issues))
 
 
 def enable():
