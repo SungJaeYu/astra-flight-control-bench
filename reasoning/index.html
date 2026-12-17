@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Reasoning and flight control · Astra Flight Control Bench</title>
+<meta name="description" content="Replay 196 recorded JSBSim flights. Compare takeoff and 180° landing tracks, instruments and decisions across Astra reasoning settings.">
+<meta property="og:title" content="Astra Flight Control Bench · Interactive replay">
+<meta property="og:description" content="Fly the same 180° approach on one timeline. Compare wind, pilot instructions and reasoning settings.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://sungjaeyu.github.io/astra-flight-control-bench/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b222e">
 <style>
 :root{
   --ink:#102d36;--muted:#506970;--accent:#006e66;--pale:#dff4ed;
@@ -293,6 +300,7 @@ footer{margin-top:16px;padding-top:12px;border-top:1px solid #c5d7d4}
   </section>
   <details><summary id="notesTitle"></summary><div id="notes"></div></details>
   <footer class="between note">
+    <span class="flex" id="media" hidden><a href="demo.mp4" id="film"></a><a href="results.pdf" id="report"></a></span>
     <span>GPT-6.3 Astra · JSBSim 1.3.3 · Cessna 172P</span>
     <a href="https://github.com/SungJaeYu/astra-flight-control-bench/tree/main/reasoning">GitHub ↗</a>
   </footer>
@@ -320,7 +328,8 @@ const hue = (f,palette=light) => palette[levels.indexOf(f.effort)];
 const name = e => e==='xhigh'?'XHigh':e[0].toUpperCase()+e.slice(1)+(e==='persistent'?'*':'');
 const levelsIn = a => levels.filter(e=>a.some(f=>f.effort===e));
 const order = (a,b) => levels.indexOf(a.effort)-levels.indexOf(b.effort);
-let ko = navigator.language.toLowerCase().startsWith('ko');
+const params = new URLSearchParams(location.search);
+let ko = (params.get('lang') || navigator.language).toLowerCase().startsWith('ko');
 const tr = (en,kr) => ko?kr:en;
 const mission = c => landing(c)?tr('Landing','착륙'):tr('Takeoff','이륙');
 const wind = n => n===0?tr('Calm','무풍'):Math.abs(n)+' m/s '+(n>0?tr('eastward','동쪽으로'):tr('westward','서쪽으로'));
@@ -354,10 +363,13 @@ function labelButton(id,v){
 function language(){
   document.documentElement.lang=ko?'ko':'en';
   put('language',tr('한국어','English'));
+  $('media').hidden = location.protocol==='file:' || location.hostname!=='sungjaeyu.github.io';
+  put('film',tr('35 s film','35초 영상'));
+  put('report',tr('Results PDF','결과 PDF'));
   put('skip',tr('Error distributions ↓','오차 분포 ↓'));
   put('title',tr('How does reasoning affect flight control?','추론 수준에 따라 비행은 어떻게 달라질까?'));
-  put('intro',tr('Compare Astra’s flights from the same starting state. Each run began in a fresh session and used only numeric instrument readings.',
-    '같은 초기 조건에서 출발한 Astra의 비행을 비교합니다. 매번 새 세션에서 시작해 숫자로 된 계기값만 보고 조종했습니다.'));
+  put('intro',tr('Compare the six listed settings and one extra request (*) using the same 14 instruments. Select a flight to highlight its track.',
+    '같은 계기 14개를 사용한 추론 설정 6종과 추가 요청 1종(*)을 비교합니다. 표에서 비행을 선택하면 해당 궤적이 강조됩니다.'));
   put('caseTitle',tr('Scenario','시나리오'));
   put('infoTitle',tr('Prompt','프롬프트'));
   put('repeatTitle',tr('Repeat','회차'));
@@ -807,8 +819,21 @@ if(!cases.length){
   $('language').hidden=true;
 }else{
   $('message').hidden=true;$('app').hidden=false;
+  // Resolve links against actual records before changing the default selection.
+  const linked = flights.find(f => f.case + f.info + '_' + f.repeat === params.get('run')
+    && (!params.has('effort') || f.effort === params.get('effort')));
+  if(linked){
+    c=linked.case; info=linked.info; repeat=linked.repeat;
+    focus=params.get('effort') || '';
+  }
   language();
   configure(true,true);
+  if(linked && params.get('at')==='event' && Number.isFinite(mark(linked))){
+    detail=true;
+    bounds=mapBounds();
+    updateZoom();
+    seek(mark(linked));
+  }
   const resize=new ResizeObserver(()=>{if(group.length)repaint();});
   resize.observe($('map'));resize.observe($('profile'));
 }

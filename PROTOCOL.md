@@ -2,6 +2,8 @@
 
 This is an independent simulation experiment. All distances refer to a local, flat runway in the test scenario. Numerical thresholds below define a benchmark. No flight procedures or real aircraft capabilities were validated.
 
+The [reasoning comparison](reasoning/README.md) extends the original study below. Both studies use the same observation interface, flight dynamics and scoring.
+
 ## Factorial design
 
 One configured model, GPT-6.3 Astra with Low reasoning, flew a Cessna 172P in JSBSim 1.3.3. Four fixed initial conditions were crossed with three prompt variants. Ten requested completions per cell produce 120 scored flights. A trial includes all observations and commands until termination. The unit of replication is a flight.

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 328" width="900" height="328" role="img" aria-labelledby="title desc">
+<title id="title">Astra와 JSBSim의 제어 흐름</title>
+<desc id="desc">Astra가 모의 시간 2초마다 명령을 정한다. 고정 제어기와 JSBSim은 120Hz로 동작하고 계기값 14개를 반환한다.</desc>
+<rect width="900" height="328" fill="#0b222e" rx="16"/>
+<g font-family="Arial, Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#f6fbfb">
+<rect x="27" y="25" width="248" height="162" rx="11" fill="#123543" stroke="#74f5cd" stroke-width="1.6"/>
+<text x="151" y="58" font-size="16" fill="#74f5cd" font-weight="700">모의 시간 2초마다</text>
+<text x="151" y="99" font-size="25" fill="#f6fbfb" font-weight="700">GPT-6.3 Astra</text>
+<text x="151" y="136" font-size="19" fill="#d5e5ea" font-weight="400">피치각 · 뱅크각 · 스로틀</text>
+<text x="151" y="161" font-size="19" fill="#d5e5ea" font-weight="400">지상 목표 기수각</text>
+<rect x="326" y="25" width="248" height="162" rx="11" fill="#123543" stroke="#ffd188" stroke-width="1.6"/>
+<text x="450" y="58" font-size="16" fill="#ffd188" font-weight="700">120 Hz</text>
+<text x="450" y="99" font-size="25" fill="#f6fbfb" font-weight="700">고정 제어기</text>
+<text x="450" y="136" font-size="19" fill="#d5e5ea" font-weight="400">목표 자세 추종</text>
+<text x="450" y="161" font-size="19" fill="#d5e5ea" font-weight="400">지상 방향 제어</text>
+<rect x="625" y="25" width="248" height="162" rx="11" fill="#123543" stroke="#95cfff" stroke-width="1.6"/>
+<text x="749" y="58" font-size="16" fill="#95cfff" font-weight="700">120 Hz</text>
+<text x="749" y="99" font-size="25" fill="#f6fbfb" font-weight="700">JSBSim</text>
+<text x="749" y="136" font-size="19" fill="#d5e5ea" font-weight="400">세스나 172P 비행역학</text>
+<text x="749" y="161" font-size="19" fill="#d5e5ea" font-weight="400">활주로 · 바람</text>
+<path d="M275 105h42m257 0h42" stroke="#f5fafb" stroke-width="3"/>
+<path d="M317 98l9 7-9 7zm299 0 9 7-9 7z" fill="#f5fafb"/>
+<path d="M749 187v50H151v-41" stroke-width="3" stroke="#74f5cd" fill="none"/>
+<path d="M144 198l7-10 7 10z" fill="#74f5cd"/>
+<text x="450" y="226" font-size="21" fill="#74f5cd" font-weight="700">계기값 14개</text>
+<text x="450" y="291" font-size="20" fill="#e2edf1" font-weight="400">추론 중에는 모의 시간이 멈춘다. 명령 한 번에 최대 240틱을 진행한다.</text>
+</g></svg>

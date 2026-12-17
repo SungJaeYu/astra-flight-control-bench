@@ -10,4 +10,4 @@ python tools/render.py --root . --out media --repeats 10
 
 The video renderer uses FFmpeg with libx264 and fontconfig to locate Inter and DejaVu Sans Mono. Pass `--fonts` with a folder containing Inter_400Regular.ttf, Inter_700Bold.ttf and DejaVuSansMono.ttf to select the fonts explicitly. Fonts and encoder versions may change the binary output. The PDF uses Vera from ReportLab. The prompts, raw measurements and scores are independent of these presentation dependencies.
 
-Use `sh tools/preview.sh` after rendering to create the looping 15-second approach excerpt used in the project README.
+Use `sh tools/preview.sh` after rendering to create the looping 15-second approach excerpt used in the [original Low study](../docs/low.md).
