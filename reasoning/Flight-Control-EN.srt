@@ -1,0 +1,100 @@
+1
+00:00:00,320 --> 00:00:04,120
+Can Astra land as precisely as a PID autopilot?
+
+2
+00:00:04,480 --> 00:00:06,880
+Both flew the same simulated Cessna,
+
+3
+00:00:06,880 --> 00:00:09,120
+using fourteen instrument readings.
+
+4
+00:00:09,200 --> 00:00:11,800
+The simulator paused for each decision.
+
+5
+00:00:11,920 --> 00:00:15,640
+After takeoff, I measured the distance from the runway centerline.
+
+6
+00:00:15,760 --> 00:00:19,480
+For landing, each pilot turned through a hundred and eighty degrees.
+
+7
+00:00:19,760 --> 00:00:23,080
+I measured how far the wheels touched down from the target.
+
+8
+00:00:23,440 --> 00:00:27,760
+Both pilots passed all one hundred and forty-four main trials.
+
+9
+00:00:27,920 --> 00:00:31,560
+Astra stayed slightly closer to the centerline on takeoff.
+
+10
+00:00:31,760 --> 00:00:35,240
+But on landing, Astra missed by ten meters on average.
+
+11
+00:00:35,440 --> 00:00:38,200
+The autopilot missed by just over two.
+
+12
+00:00:38,400 --> 00:00:40,440
+So I looked at the instructions.
+
+13
+00:00:40,560 --> 00:00:45,120
+With just the mission and controls, Astra missed by sixteen meters.
+
+14
+00:00:45,200 --> 00:00:48,400
+Adding the scoring criteria cut that to under eight.
+
+15
+00:00:48,480 --> 00:00:51,720
+Extra flying guidance made a much smaller difference.
+
+16
+00:00:52,320 --> 00:00:54,760
+Did more reasoning improve precision?
+
+17
+00:00:55,120 --> 00:00:57,840
+Extra high had the smallest average errors,
+
+18
+00:00:57,840 --> 00:01:00,240
+but the two higher settings did worse.
+
+19
+00:01:00,320 --> 00:01:02,040
+And wind mattered.
+
+20
+00:01:02,080 --> 00:01:03,760
+A steady crosswind more than
+
+21
+00:01:03,760 --> 00:01:06,600
+quadrupled Astra’s average takeoff offset.
+
+22
+00:01:06,960 --> 00:01:08,440
+In additional wind tests,
+
+23
+00:01:08,440 --> 00:01:12,000
+the conventional autopilot was closer on both tasks.
+
+24
+00:01:12,080 --> 00:01:16,040
+These flights show what Astra could do when the clock waited for it.
+
+25
+00:01:16,160 --> 00:01:19,240
+Real-time control is still an open question.
+

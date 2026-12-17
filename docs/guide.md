@@ -16,7 +16,7 @@
 
 [Open Low D1_2 at touchdown](https://sungjaeyu.github.io/astra-flight-control-bench/?run=D1_2&effort=low&at=event). Switch to the full path and restart to see the entire left turn. The map points north to the right. Select the **Commands** tab to compare the targets sent by each setting.
 
-Find the row with `effort=low` and `id=D1_2` in [flights.csv](../reasoning/flights.csv). The first contact coordinate `event_N` is 115.42 m. The aircraft touched down 34.58 m before the 150 m target. Its sink rate was 1.19 m/s. It passed both the touchdown and rollout checks. The [35-second film](https://sungjaeyu.github.io/astra-flight-control-bench/demo.mp4) shows a different pair of runs, B3_1 and D3_1.
+Find the row with `effort=low` and `id=D1_2` in [flights.csv](../reasoning/flights.csv). The first contact coordinate `event_N` is 115.42 m. The aircraft touched down 34.58 m before the 150 m target. Its sink rate was 1.19 m/s. It passed both the touchdown and rollout checks. The [35-second film](https://sungjaeyu.github.io/astra-flight-control-bench/original-35s.mp4) shows a different pair of runs, B3_1 and D3_1.
 
 ## Rebuild the public demo
 
@@ -26,7 +26,9 @@ Rebuild and verify [the PID data](../baseline/README.md#offline-reproduction) be
 |---|---|
 | `reasoning/index.html` | `index.html` |
 | `index.html` | `low/index.html` |
-| `reasoning/Astra-Reasoning.mp4` | `demo.mp4` |
+| `reasoning/Flight-Control-EN.mp4` | `demo.mp4` |
+| `reasoning/Flight-Control-EN.srt` | `Flight-Control-EN.srt` |
+| `reasoning/Astra-Reasoning.mp4` | `original-35s.mp4` |
 | `reasoning/Astra-Reasoning.pdf` | `results.pdf` |
 | `reasoning/Astra-Reasoning-Cover.png` | `cover.png` |
 

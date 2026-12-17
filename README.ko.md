@@ -1,6 +1,6 @@
 # Astra Flight Control Bench
 
-[**웹에서 비행 비교하기**](https://sungjaeyu.github.io/astra-flight-control-bench/?lang=ko) · [35초 영상](https://sungjaeyu.github.io/astra-flight-control-bench/demo.mp4) · [결과 PDF](https://sungjaeyu.github.io/astra-flight-control-bench/results.pdf) · [English](README.md)
+[**웹에서 비행 비교하기**](https://sungjaeyu.github.io/astra-flight-control-bench/?lang=ko) · [**영어 해설 영상 · 1분 20초**](https://sungjaeyu.github.io/astra-flight-control-bench/demo.mp4) · [영문 자막](reasoning/Flight-Control-EN.srt) · [기존 35초 영상](reasoning/Astra-Reasoning.mp4) · [결과 PDF](https://sungjaeyu.github.io/astra-flight-control-bench/results.pdf) · [English](README.md)
 
 **기본 시험에서 이륙 편차는 Astra가, 착륙 오차는 PID 자동조종기가 더 작았다.** 두 조종기 모두 채점을 마친 144회씩을 통과했다. JSBSim 세스나 172P의 초기 상태, 계기값 14개, 조종 명령과 채점 기준을 맞췄다.
 

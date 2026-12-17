@@ -1,6 +1,6 @@
 # Astra Flight Control Bench
 
-[**Open the interactive replay**](https://sungjaeyu.github.io/astra-flight-control-bench/) · [35-second film](https://sungjaeyu.github.io/astra-flight-control-bench/demo.mp4) · [Results PDF](https://sungjaeyu.github.io/astra-flight-control-bench/results.pdf) · [한국어](README.ko.md)
+[**Open the interactive replay**](https://sungjaeyu.github.io/astra-flight-control-bench/) · [**Narrated demo · 1:20**](https://sungjaeyu.github.io/astra-flight-control-bench/demo.mp4) · [English subtitles](reasoning/Flight-Control-EN.srt) · [Original 35-second film](reasoning/Astra-Reasoning.mp4) · [Results PDF](https://sungjaeyu.github.io/astra-flight-control-bench/results.pdf) · [한국어](README.ko.md)
 
 **Astra held the centerline more closely on takeoff. The PID autopilot landed closer to the target.** In the primary comparison, both passed all 144 scored trials. Each flew a JSBSim Cessna 172P from the same initial states, using 14 numerical readings and identical controls.
 
